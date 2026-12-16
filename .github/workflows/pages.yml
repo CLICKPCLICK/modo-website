@@ -1,0 +1,55 @@
+name: Website
+
+# The pages live in CLICKPCLICK/modo-sim (docs/); this repository holds the site
+# configuration and builds it. It rebuilds on every push here, every day, and on demand.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: CLICKPCLICK/modo-sim
+          path: modo-sim
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "mkdocs-material>=9.5,<10" "mkdocs<2"
+      - name: Put the site configuration next to the pages
+        run: |
+          mkdir -p modo-sim/website modo-sim/docs/assets
+          cp website/build.py website/mkdocs.yml modo-sim/website/
+          cp website/assets/* modo-sim/docs/assets/
+      - run: python website/build.py
+        working-directory: modo-sim
+      - run: mkdocs build --strict -f website/mkdocs.yml
+        working-directory: modo-sim
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: modo-sim/website/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
