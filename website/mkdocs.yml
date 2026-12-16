@@ -47,6 +47,7 @@ nav:
   - Home: index.md
   - Get started:
       - Install and first steps: getting-started.md
+      - Windows: windows.md
       - Tasks: tasks.md
       - Datasets: datasets.md
       - What is in Modo: overview.md
