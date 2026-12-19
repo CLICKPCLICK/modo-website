@@ -41,7 +41,7 @@
 /* ---------- Home hero ---------- */
 .modo-lead { font-size: 1.25rem; font-weight: 600; margin: -0.4rem 0 1rem; }
 .md-typeset .modo-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; margin: 0.5rem 0 2.2rem; }
-@media (max-width: 960px) { .md-typeset .modo-hero { grid-template-columns: 1fr; gap: 1rem; } }
+@media (max-width: 960px) { .md-typeset .modo-hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 .md-typeset .modo-hero h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 0.6rem; color: var(--md-default-fg-color); }
 .md-typeset .modo-hero .modo-lead { font-size: 1.35rem; line-height: 1.35; margin: 0 0 0.8rem; }
 .md-typeset .modo-hero .md-button { margin: 0.2rem 0.3rem 0.2rem 0; }
@@ -76,7 +76,13 @@
 }
 .modo-hero3d__btn--text { width: auto; border-radius: 999px; padding: 0 0.75rem; }
 .modo-hero3d__cap { font-size: 0.68rem; opacity: 0.7; margin: 0.3rem 0 0; }
-@media (max-width: 600px) { .modo-hero3d__cov { min-width: 0; } }
+@media (max-width: 600px) {
+  .modo-hero3d__cov { min-width: 0; }
+  .modo-hero3d__hud { flex-wrap: wrap; }
+  .modo-hero3d__hud .modo-range { min-width: 0; flex: 1 1 8rem; }
+  .md-typeset .modo-hero h1 { font-size: 2.1rem; }
+  .modo-qr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* ---------- Stat strip ---------- */
 .modo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.7rem; margin: 0.8rem 0 1.2rem; }
