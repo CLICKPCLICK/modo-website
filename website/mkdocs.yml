@@ -107,7 +107,7 @@ extra:
 
 extra_css:
   - https://s.pageclip.co/v1/pageclip.css
-  - assets/modo.css
+  - assets/modo.css?v=dev
 extra_javascript:
   - https://s.pageclip.co/v1/pageclip.js
-  - assets/modo.js
+  - assets/modo.js?v=dev

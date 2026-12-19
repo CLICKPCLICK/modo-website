@@ -37,6 +37,8 @@ jobs:
           cp website/build.py website/mkdocs.yml modo-sim/website/
           cp -r website/overrides modo-sim/website/
           cp website/assets/* modo-sim/docs/assets/
+          # New asset URLs on every build, so browsers never mix an old modo.css with a new modo.js.
+          sed -i "s/?v=dev/?v=${GITHUB_SHA::8}-$(git -C modo-sim rev-parse --short=8 HEAD)/" modo-sim/website/mkdocs.yml
       - run: python website/build.py
         working-directory: modo-sim
       - run: mkdocs build --strict -f website/mkdocs.yml
