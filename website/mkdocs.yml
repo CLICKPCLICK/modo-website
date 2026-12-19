@@ -13,6 +13,10 @@ exclude_docs: |
 
 theme:
   name: material
+  custom_dir: overrides
+  font:
+    text: Inter
+    code: JetBrains Mono
   icon:
     logo: material/robot-industrial
     repo: fontawesome/brands/github
@@ -30,6 +34,7 @@ theme:
     - search.suggest
     - search.highlight
     - content.code.copy
+    - content.tabs.link
     - content.action.edit
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -55,6 +60,7 @@ nav:
       - benchmark/index.md
       - Results: benchmark/results.md
       - Leaderboard: benchmark/leaderboard.md
+      - Explore the results: explore.md
       - Submit a result: benchmark/submit.md
   - Models:
       - World Model v0: world-model.md
@@ -65,6 +71,7 @@ nav:
       - Roadmap: roadmap.md
       - Changelog: changelog.md
       - Cite and license: cite.md
+      - Share Modo: share.md
       - Contribute and contact: community.md
 
 plugins:
@@ -80,6 +87,8 @@ markdown_extensions:
       slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
   - pymdownx.highlight
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.snippets:
       base_path: [".", ".."]
       check_paths: true
@@ -101,3 +110,4 @@ extra_css:
   - assets/modo.css
 extra_javascript:
   - https://s.pageclip.co/v1/pageclip.js
+  - assets/modo.js

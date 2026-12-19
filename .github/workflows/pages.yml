@@ -30,11 +30,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install "mkdocs-material>=9.5,<10" "mkdocs<2"
+      - run: python -m pip install "mkdocs-material>=9.5,<10" "mkdocs<2" qrcode
       - name: Put the site configuration next to the pages
         run: |
           mkdir -p modo-sim/website modo-sim/docs/assets
           cp website/build.py website/mkdocs.yml modo-sim/website/
+          cp -r website/overrides modo-sim/website/
           cp website/assets/* modo-sim/docs/assets/
       - run: python website/build.py
         working-directory: modo-sim

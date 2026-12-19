@@ -1,14 +1,183 @@
+/* Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0 */
+:root, [data-md-color-scheme] {
+  --modo-c0: #8a8fa3; --modo-c1: #3f6fe0; --modo-c2: #e8862a; --modo-c3: #23a38f;
+  --modo-card: color-mix(in srgb, var(--md-default-fg-color) 4%, var(--md-default-bg-color));
+  --modo-line: color-mix(in srgb, var(--md-default-fg-color) 14%, transparent);
+  --modo-radius: 12px;
+}
+[data-md-color-scheme="slate"] { --modo-c1: #7aa2ff; --modo-c2: #ffa95e; --modo-c3: #4fd1bd; }
+
+/* ---------- Forms ---------- */
 .modo-form { display: grid; gap: 0.8rem; max-width: 36rem; margin: 1rem 0 2rem; }
 .modo-form label { display: grid; gap: 0.25rem; font-weight: 600; font-size: 0.8rem; }
-.modo-form input, .modo-form select, .modo-form textarea {
-  font: inherit; font-weight: 400; padding: 0.45rem 0.6rem; border-radius: 4px;
-  border: 1px solid var(--md-default-fg-color--lighter); background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+.modo-form input, .modo-form select, .modo-form textarea,
+.modo-chart__controls select, .modo-filter {
+  font: inherit; font-weight: 400; padding: 0.5rem 0.65rem; border-radius: 8px;
+  border: 1px solid var(--modo-line); background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+  transition: border-color .15s, box-shadow .15s;
 }
+.modo-form input:focus, .modo-form select:focus, .modo-form textarea:focus, .modo-filter:focus, .modo-chart__controls select:focus {
+  outline: none; border-color: var(--md-accent-fg-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-accent-fg-color) 25%, transparent);
+}
+.modo-form input:user-invalid { border-color: #d9534f; }
+.modo-form .modo-filled { background: color-mix(in srgb, var(--md-accent-fg-color) 8%, var(--md-default-bg-color)); }
 .modo-form--inline { grid-template-columns: 2fr 1fr auto; align-items: end; max-width: 44rem; }
 @media (max-width: 600px) { .modo-form--inline { grid-template-columns: 1fr; } }
 .modo-form button { justify-self: start; margin: 0; }
+.modo-drop {
+  display: block; max-width: 36rem; padding: 1.1rem 1.2rem; margin: 1rem 0 0.6rem; cursor: pointer;
+  border: 2px dashed var(--modo-line); border-radius: var(--modo-radius); background: var(--modo-card);
+  font-size: 0.78rem; transition: border-color .15s, background .15s;
+}
+.modo-drop:hover, .modo-drop.is-over { border-color: var(--md-accent-fg-color); background: color-mix(in srgb, var(--md-accent-fg-color) 7%, var(--md-default-bg-color)); }
+.modo-drop strong { font-size: 0.85rem; }
+.modo-drop__file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.modo-drop__status { max-width: 36rem; font-size: 0.75rem; border-radius: 8px; }
+.modo-drop__status:not(:empty) { padding: 0.6rem 0.8rem; }
+.modo-drop__status.is-ok { background: color-mix(in srgb, #2e9e5b 12%, transparent); }
+.modo-drop__status.is-warn { background: color-mix(in srgb, #e0a100 16%, transparent); }
+.modo-drop__status.is-bad { background: color-mix(in srgb, #d9534f 14%, transparent); }
+
+/* ---------- Home hero ---------- */
 .modo-lead { font-size: 1.25rem; font-weight: 600; margin: -0.4rem 0 1rem; }
-.md-typeset .grid.cards > ul > li { border-radius: 8px; }
+.md-typeset .modo-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; margin: 0.5rem 0 2.2rem; }
+@media (max-width: 960px) { .md-typeset .modo-hero { grid-template-columns: 1fr; gap: 1rem; } }
+.md-typeset .modo-hero h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 0.6rem; color: var(--md-default-fg-color); }
+.md-typeset .modo-hero .modo-lead { font-size: 1.35rem; line-height: 1.35; margin: 0 0 0.8rem; }
+.md-typeset .modo-hero .md-button { margin: 0.2rem 0.3rem 0.2rem 0; }
+.modo-pip {
+  display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.9rem; padding: 0.3rem 0.3rem 0.3rem 0.8rem;
+  border: 1px solid var(--modo-line); border-radius: 999px; background: var(--modo-card); font-family: var(--md-code-font-family); font-size: 0.8rem;
+}
+.modo-pip::before { content: "$"; opacity: 0.5; }
+.modo-pip button, .modo-copy {
+  font: inherit; font-family: var(--md-text-font-family); font-size: 0.7rem; font-weight: 600; cursor: pointer;
+  padding: 0.3rem 0.75rem; border-radius: 999px; border: 0; color: var(--md-primary-bg-color); background: var(--md-primary-fg-color);
+  transition: transform .1s, filter .15s;
+}
+.modo-pip button:hover, .modo-copy:hover { filter: brightness(1.1); }
+.modo-pip button:active, .modo-copy:active { transform: scale(0.96); }
+
+#modo-hero { position: relative; }
+#modo-hero > img { width: 100%; border-radius: var(--modo-radius); display: block; }
+.modo-hero3d__stage {
+  position: relative; aspect-ratio: 4 / 3; width: 100%; border-radius: var(--modo-radius); overflow: hidden; touch-action: none;
+  background: radial-gradient(120% 90% at 50% 10%, color-mix(in srgb, var(--md-primary-fg-color) 14%, var(--md-default-bg-color)), var(--md-default-bg-color));
+  border: 1px solid var(--modo-line);
+}
+.modo-hero3d__canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+.modo-hero3d__canvas:active { cursor: grabbing; }
+.modo-hero3d__hud { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.55rem; font-size: 0.72rem; }
+.modo-hero3d__hud .modo-range { flex: 1; }
+.modo-hero3d__cov { font-variant-numeric: tabular-nums; min-width: 8.5em; font-weight: 600; }
+.modo-hero3d__btn {
+  border: 1px solid var(--modo-line); background: var(--modo-card); color: var(--md-default-fg-color); cursor: pointer;
+  width: 2rem; height: 2rem; border-radius: 50%; font-size: 0.7rem; flex: none;
+}
+.modo-hero3d__btn--text { width: auto; border-radius: 999px; padding: 0 0.75rem; }
+.modo-hero3d__cap { font-size: 0.68rem; opacity: 0.7; margin: 0.3rem 0 0; }
+@media (max-width: 600px) { .modo-hero3d__cov { min-width: 0; } }
+
+/* ---------- Stat strip ---------- */
+.modo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.7rem; margin: 0.8rem 0 1.2rem; }
+.modo-stat { padding: 0.8rem 0.9rem; border-radius: var(--modo-radius); background: var(--modo-card); border: 1px solid var(--modo-line); display: grid; gap: 0.1rem; }
+.modo-stat b { font-size: 1.45rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--md-primary-fg-color); }
+[data-md-color-scheme="slate"] .modo-stat b { color: var(--md-accent-fg-color); }
+.modo-stat span { font-weight: 600; font-size: 0.75rem; }
+.modo-stat small { font-size: 0.66rem; opacity: 0.7; line-height: 1.3; }
+.modo-stat a { font-size: 0.68rem; }
+
+/* ---------- Share bar and toast ---------- */
+.modo-share { display: flex; align-items: center; gap: 0.35rem; margin: -0.6rem 0 1.2rem; flex-wrap: wrap; }
+.modo-share--hero { margin: 1rem 0 0; }
+.modo-share__label { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.55; margin-right: 0.2rem; }
+.md-typeset .modo-share__btn {
+  display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--modo-line); background: transparent; color: var(--md-default-fg-color--light); transition: color .15s, border-color .15s, transform .1s;
+}
+.md-typeset .modo-share__btn:hover, .md-typeset .modo-share__btn:focus-visible { color: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); }
+.modo-share__btn:active { transform: scale(0.93); }
+.modo-share__btn svg { width: 0.95rem; height: 0.95rem; fill: currentColor; }
+.modo-toast {
+  position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; z-index: 10;
+  background: var(--md-default-fg-color); color: var(--md-default-bg-color); padding: 0.55rem 1rem; border-radius: 999px; font-size: 0.75rem;
+  transition: opacity .2s, transform .2s;
+}
+.modo-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Tables ---------- */
 .md-typeset table:not([class]) { font-size: 0.72rem; }
+.md-typeset th.modo-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.md-typeset th.modo-sort::after { content: " ⇅"; opacity: 0; font-size: 0.85em; transition: opacity .15s; }
+.md-typeset th.modo-sort:hover::after, .md-typeset th.modo-sort:focus-visible::after { opacity: 0.45; }
+.md-typeset th.modo-sort[data-dir="asc"]::after { content: " ▲"; opacity: 0.8; }
+.md-typeset th.modo-sort[data-dir="desc"]::after { content: " ▼"; opacity: 0.8; }
+.md-typeset th.modo-sort:hover { color: var(--md-accent-fg-color); }
+.md-typeset table:not([class]) tbody tr { transition: background .12s; }
+.md-typeset table:not([class]) tbody tr:hover { background: color-mix(in srgb, var(--md-accent-fg-color) 7%, transparent); }
+.modo-board-tools { padding: 0.8rem 1rem; border-radius: var(--modo-radius); background: var(--modo-card); border: 1px solid var(--modo-line); font-size: 0.75rem; }
+.modo-board-tools p { margin: 0 0 0.5rem; }
+.modo-filter__row { display: flex; gap: 0.8rem; align-items: center; }
+.modo-filter { flex: 1; max-width: 26rem; }
+.modo-filter__count { font-size: 0.7rem; opacity: 0.7; }
+
+/* ---------- Charts ---------- */
+.modo-chart { margin: 1rem 0 2rem; padding: 1rem; border-radius: var(--modo-radius); border: 1px solid var(--modo-line); background: var(--modo-card); }
+.modo-chart__controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+.modo-chart__label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; }
+.modo-chart__label--grow { flex: 1 1 18rem; }
+.modo-chart__label--grow .modo-range { flex: 1; }
+.modo-chart__plot { position: relative; max-width: 640px; }
+.modo-chart__svg { width: 100%; height: auto; display: block; overflow: visible; }
+.modo-chart__src { font-size: 0.66rem; opacity: 0.75; margin: 0.4rem 0 0; }
+.modo-grid { stroke: var(--modo-line); stroke-width: 1; }
+.modo-tick { fill: var(--md-default-fg-color--light); font-size: 11px; }
+.modo-axis { fill: var(--md-default-fg-color); font-size: 12px; font-weight: 600; }
+.modo-diag, .modo-ref { stroke: var(--md-default-fg-color--lighter); stroke-dasharray: 5 5; stroke-width: 1.5; }
+.modo-dot { transition: transform .6s cubic-bezier(.2,.8,.2,1); cursor: pointer; outline: none; }
+.modo-dot circle { fill: var(--c); fill-opacity: 0.85; stroke: var(--md-default-bg-color); stroke-width: 2; transition: r .15s; }
+.modo-dot:hover circle, .modo-dot:focus circle { r: 10; }
+.modo-c0 { --c: var(--modo-c0); } .modo-c1 { --c: var(--modo-c1); } .modo-c2 { --c: var(--modo-c2); } .modo-c3 { --c: var(--modo-c3); }
+.modo-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.7rem; margin-top: 0.3rem; }
+.modo-legend i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c); margin-right: 0.35rem; vertical-align: -0.05rem; }
+.modo-tip {
+  position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; opacity: 0; transition: opacity .12s;
+  background: var(--md-default-fg-color); color: var(--md-default-bg-color); padding: 0.45rem 0.65rem; border-radius: 8px; font-size: 0.68rem; line-height: 1.4; white-space: nowrap; z-index: 2;
+}
+.modo-tip.is-on { opacity: 1; }
+.modo-tip .hi { color: #ffb36b; } .modo-tip .lo { color: #8fb3ff; } .modo-tip .ok { color: #6fdc9c; }
+[data-md-color-scheme="slate"] .modo-tip .hi { color: #b35a00; } [data-md-color-scheme="slate"] .modo-tip .lo { color: #1f4fbf; } [data-md-color-scheme="slate"] .modo-tip .ok { color: #157a3d; }
+.modo-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; width: 100%; }
+.modo-chip {
+  font: inherit; font-size: 0.7rem; cursor: pointer; padding: 0.35rem 0.75rem; border-radius: 999px;
+  border: 1px solid var(--modo-line); background: var(--md-default-bg-color); color: var(--md-default-fg-color); transition: all .15s;
+}
+.modo-chip:hover { border-color: var(--md-accent-fg-color); }
+.modo-chip.is-on { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); border-color: transparent; }
+.modo-band { fill: var(--modo-c1); fill-opacity: 0.14; }
+.modo-line { fill: none; stroke: var(--modo-c1); stroke-width: 2.5; }
+.modo-seed { fill: var(--modo-c1); fill-opacity: 0.35; }
+.modo-mean { fill: var(--md-default-bg-color); stroke: var(--modo-c1); stroke-width: 2.5; cursor: pointer; transition: r .2s; }
+.modo-mean.is-on { fill: var(--modo-c1); }
+.modo-range { accent-color: var(--md-accent-fg-color); min-width: 8rem; }
+
+/* ---------- Share page ---------- */
+.modo-qr { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.modo-qr figure { margin: 0; padding: 0.8rem; border-radius: var(--modo-radius); border: 1px solid var(--modo-line); background: #fff; text-align: center; }
+.modo-qr img { width: 100%; max-width: 11rem; }
+.modo-qr figcaption { color: #222; font-size: 0.72rem; font-weight: 600; }
+
+/* ---------- Cards, demo, gentle motion ---------- */
+.md-typeset .grid.cards > ul > li { border-radius: var(--modo-radius); transition: border-color .2s, box-shadow .2s, transform .2s; }
+.md-typeset .grid.cards > ul > li:hover { transform: translateY(-2px); }
 @media (min-width: 60em) { .md-typeset .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .md-typeset img[alt^="Modo's three tasks"] { display: block; margin: 1rem auto; max-width: 760px; width: 100%; }
+.modo-demo-frame { width: 100%; height: 1500px; border: 0; border-radius: var(--modo-radius); }
+@media (max-width: 760px) { .modo-demo-frame { height: 2300px; } }
+.modo-pre { opacity: 0; transform: translateY(14px); }
+.modo-in { opacity: 1; transform: none; transition: opacity .5s ease, transform .5s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .modo-dot, .modo-in, .md-typeset .grid.cards > ul > li, .modo-toast { transition: none; }
+  .md-typeset .grid.cards > ul > li:hover { transform: none; }
+}
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) { color: var(--md-accent-fg-color); border-color: currentColor; }
