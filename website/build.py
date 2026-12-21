@@ -7,7 +7,7 @@ The site's pages live in ``docs/``. This script writes the parts that are genera
 * ``docs/benchmark/leaderboard.md`` from ``benchmarks/LEADERBOARD.md`` (relative links
   turned into GitHub links);
 * ``docs/assets/data/*.json``: the numbers behind the interactive charts, read straight
-  from ``results/`` so every point on the site traces back to a result file;
+  from ``research/results/`` so every point on the site traces back to a result file;
 * ``docs/assets/qr-*.svg``: QR codes for the share page (needs ``qrcode``; skipped if
   it is not installed).
 
@@ -25,6 +25,16 @@ BLOB = "https://github.com/CLICKPCLICK/modo-sim/blob/main/"
 TREE = "https://github.com/CLICKPCLICK/modo-sim/tree/main/"
 SITE = "https://clickpclick.github.io/modo-website/"
 DATA = ROOT / "docs" / "assets" / "data"
+# modo-sim keeps results in research/results/<track>/ (since 0.8.1); older checkouts used results/.
+RESULTS = ROOT / "research" / "results" if (ROOT / "research" / "results").exists() else ROOT / "results"
+
+
+def result(name: str) -> Path:
+    """A result file by name, wherever it sits under the results folder."""
+    hits = sorted(RESULTS.rglob(name))
+    if not hits:
+        raise FileNotFoundError(f"{name} not found under {RESULTS}")
+    return hits[0]
 
 # World models shown in the "Explore" scatter. Each entry: (label, result file).
 SCATTER_SETS = {
@@ -97,11 +107,11 @@ def write_leaderboard() -> None:
 
 
 def write_scatter() -> None:
-    out: dict = {"source": "results/ in CLICKPCLICK/modo-sim", "sets": {}}
+    out: dict = {"source": "research/results/ in CLICKPCLICK/modo-sim", "sets": {}}
     for key, spec in SCATTER_SETS.items():
         models = []
         for label, fname in spec["models"]:
-            d = json.loads((ROOT / "results" / fname).read_text())
+            d = json.loads(result(fname).read_text())
             s = d["summary"]
             models.append(
                 {
@@ -128,7 +138,7 @@ def write_scatter() -> None:
 
 
 def write_dose() -> None:
-    d = json.loads((ROOT / "results" / "expert_dose_response_summary.json").read_text())
+    d = json.loads(result("expert_dose_response_summary.json").read_text())
     rows = []
     for r in d["rows"]:
         rows.append(
@@ -144,7 +154,7 @@ def write_dose() -> None:
                 "planner_true": r["clean_planner_imagined"].get("true"),
             }
         )
-    out = {"source": "results/expert_dose_response_summary.json", "oracle": d["oracle"], "rows": rows}
+    out = {"source": "research/results/push_t/expert_dose_response_summary.json", "oracle": d["oracle"], "rows": rows}
     (DATA / "dose.json").write_text(json.dumps(out, separators=(",", ":")))
     print("wrote docs/assets/data/dose.json")
 
