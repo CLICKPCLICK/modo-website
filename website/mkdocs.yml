@@ -60,6 +60,8 @@ nav:
       - हिंदी में शुरुआत: hi/quickstart.md
   - Benchmark:
       - benchmark/index.md
+      - Fidelity Protocol 1.0: benchmark/protocol.md
+      - Metric definitions: benchmark/metrics.md
       - Results: benchmark/results.md
       - Leaderboard: benchmark/leaderboard.md
       - Explore the results: explore.md
@@ -88,7 +90,13 @@ markdown_extensions:
       permalink: true
       slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
   - pymdownx.highlight
-  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: math
+          class: arithmatex
+          format: !!python/object/apply:pymdownx.arithmatex.arithmatex_fenced_format {kwds: {mode: generic, tag: div}}
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.snippets:
@@ -108,8 +116,12 @@ extra:
       name: PyPI
 
 extra_css:
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
   - https://s.pageclip.co/v1/pageclip.css
   - assets/modo.css?v=dev
 extra_javascript:
   - https://s.pageclip.co/v1/pageclip.js
   - assets/modo.js?v=dev
+  - assets/katex-init.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
