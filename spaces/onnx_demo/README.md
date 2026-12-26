@@ -26,7 +26,8 @@ To publish, upload this folder with its `models/` to a static Hugging Face Space
 Check that the browser rollout matches PyTorch. This needs Node with `onnxruntime-node` and `pngjs`:
 
 ```bash
-node website/tools/check_onnx_demo.js spaces/onnx_demo/demo.js spaces/onnx_demo/models
+npm install --prefix /tmp/onnx-check onnxruntime-node pngjs
+NODE_PATH=/tmp/onnx-check/node_modules node website/tools/check_onnx_demo.js "$PWD/spaces/onnx_demo/demo.js" spaces/onnx_demo/models
 ```
 
 On the kit world model (3 planner episodes of 197 steps), the largest pose difference was 7.5e-6 in Node and
