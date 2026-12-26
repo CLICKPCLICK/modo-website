@@ -1,0 +1,35 @@
+{#- Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0
+    Full-bleed home page. The copy lives in docs/index.md (modo-sim) as <section class="mh-ch"> blocks;
+    this template only adds the fixed 3D stage, the chapter rail and the data sources.
+    assets/home/main.js boots the scene; without WebGL, with reduced motion or with Save-Data the page
+    stays a static essay (the stills inside each section). -#}
+{% extends "main.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <link rel="preload" href="{{ 'assets/data/home_two_runs.json' | url }}" as="fetch" crossorigin>
+{% endblock %}
+
+{% block hero %}
+  <div class="mh" data-modo-home
+       data-two-runs="{{ 'assets/data/home_two_runs.json' | url }}"
+       data-policies="{{ 'assets/data/home_policies.json' | url }}"
+       data-verdicts="{{ 'assets/data/home_verdicts.json' | url }}">
+    <div class="mh-stage" aria-hidden="true">
+      <canvas class="mh-canvas"></canvas>
+      <div class="mh-hud">
+        <span class="mh-hud__t" data-hud="time">t = 0.00 s</span>
+        <span class="mh-hud__bar"><i data-hud="bar"></i></span>
+        <span class="mh-hud__gap" data-hud="gap">gap 0.0 cm</span>
+      </div>
+      <div class="mh-tip" data-hud="tip" hidden></div>
+    </div>
+    <nav class="mh-rail" aria-label="Chapters on this page"><ol data-rail></ol></nav>
+    <div class="mh-story md-typeset">
+      {{ page.content }}
+    </div>
+  </div>
+{% endblock %}
+
+{% block site_nav %}{% endblock %}
+{% block container %}{% endblock %}
