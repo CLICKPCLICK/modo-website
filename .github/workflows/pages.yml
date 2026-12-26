@@ -1,7 +1,7 @@
 name: Website
 
-# The pages live in CLICKPCLICK/modo-sim (docs/); this repository holds the site
-# configuration and builds it. It rebuilds on every push here, every day, and on demand.
+# The docs live in CLICKPCLICK/modo-sim (docs/); this repository holds the hand-built pages and the
+# docs configuration, and builds both into one site. It rebuilds on every push here, every day, and on demand.
 on:
   push:
     branches: [main]
@@ -31,18 +31,23 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install "mkdocs-material>=9.5,<10" "mkdocs<2" qrcode
-      - name: Put the site configuration next to the pages
+      - name: Put the docs configuration next to the pages
         run: |
           mkdir -p modo-sim/website modo-sim/docs/assets
           cp website/build.py website/mkdocs.yml modo-sim/website/
           cp -r website/overrides modo-sim/website/
           cp -r website/assets/* modo-sim/docs/assets/
+          # The home page is hand-built (website/web/pages/index.html); the docs get their own overview.
+          rm -f modo-sim/docs/index.md
+          cp website/docs_start.md modo-sim/docs/start.md
           # New asset URLs on every build, so browsers never mix an old modo.css with a new modo.js.
           sed -i "s/?v=dev/?v=${GITHUB_SHA::8}-$(git -C modo-sim rev-parse --short=8 HEAD)/" modo-sim/website/mkdocs.yml
       - run: python website/build.py
         working-directory: modo-sim
       - run: mkdocs build --strict -f website/mkdocs.yml
         working-directory: modo-sim
+      - name: Hand-built pages (home, tasks gallery, how it works, findings) next to the docs
+        run: python website/build_site.py --out modo-sim/website/site --version "${GITHUB_SHA::8}"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: modo-sim/website/site

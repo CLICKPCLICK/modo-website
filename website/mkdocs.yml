@@ -49,7 +49,8 @@ theme:
       toggle: {icon: material/brightness-4, name: Switch to light mode}
 
 nav:
-  - Home: index.md
+  - Home: /modo-website/
+  - Docs: start.md
   - Get started:
       - Install and first steps: getting-started.md
       - Windows: windows.md
@@ -119,12 +120,9 @@ extra_css:
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
   - https://s.pageclip.co/v1/pageclip.css
   - assets/modo.css?v=dev
-  - assets/home.css?v=dev
 extra_javascript:
   - https://s.pageclip.co/v1/pageclip.js
   - assets/modo.js?v=dev
-  - path: assets/home/main.js?v=dev
-    type: module
   - assets/katex-init.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js

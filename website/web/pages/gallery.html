@@ -1,0 +1,35 @@
+<!--{"title": "Tasks · Modo", "description": "Every Modo task in 3D: pushing a T, L, U or any shape, contact-rich and random-goal variants, an arm-driven Push-T, peg insertion and pick-and-place, each replayed by its scripted expert in MuJoCo.", "path": "gallery/", "script": "gallery.js", "css": ["gallery.css"]}-->
+<main id="main">
+  <canvas class="gal-canvas" aria-hidden="true"></canvas>
+  <header class="page-head wrap">
+    <span class="kicker">Tasks</span>
+    <h1 class="display">Every task, in 3D</h1>
+    <p class="lead">Each scene below is read from the task's own MuJoCo model and replayed by its scripted expert. Point at one to watch it, or open it to scrub through the episode.</p>
+    <p class="small" data-count></p>
+  </header>
+  <section class="wrap gal-grid" data-grid aria-label="Tasks"></section>
+  <section class="wrap gal-foot">
+    <div class="split">
+      <div><h2 class="h2">One API for all of them</h2></div>
+      <div>
+        <p>Every task is a Gymnasium environment: <code>reset</code> returns an observation, <code>step</code> takes an action. Pushing tasks take two numbers (a move of the pusher of up to 2 cm); pick-and-place takes four.</p>
+        <div class="code"><span class="k">import</span> gymnasium <span class="k">as</span> gym, modo_sim
+env = gym.make(<span class="s">"ModoPushL-v0"</span>, obs_mode=<span class="s">"rgb_state"</span>)   <span class="c"># 128 x 128 images and state</span>
+obs, info = env.reset(seed=<span class="s">0</span>)</div>
+        <p style="margin-top:1.2rem"><a href="{root}tasks/">Task details in the docs</a> · <a href="{root}datasets/">Datasets</a></p>
+      </div>
+    </div>
+  </section>
+  <dialog class="gal-dialog" data-dialog aria-labelledby="gal-title">
+    <div class="gal-dialog__view"><canvas data-dialog-canvas aria-hidden="true"></canvas><svg class="gal-svg" data-dialog-svg aria-hidden="true"></svg></div>
+    <div class="gal-dialog__side">
+      <button class="nav__icon gal-close" type="button" data-close aria-label="Close">✕</button>
+      <span class="kicker" data-d-id></span>
+      <h2 class="h3" id="gal-title" data-d-goal></h2>
+      <p class="small" data-d-meta></p>
+      <div class="gal-scrub"><button class="copy" type="button" data-play>Pause</button><input type="range" min="0" max="1" step="0.01" value="0" data-scrub aria-label="Episode time"><span class="num small" data-time></span></div>
+      <div class="code" data-d-code></div>
+      <p class="src" data-d-src></p>
+    </div>
+  </dialog>
+</main>

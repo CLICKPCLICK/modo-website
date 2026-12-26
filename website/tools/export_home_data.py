@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Export the data the scroll story on the website home page plays.
 
-Writes three small JSON files into ``docs/assets/data/`` of a modo-sim checkout:
+Writes three small JSON files into the website's ``website/web/data/``:
 
 * ``home_two_runs.json``: one Push-T episode, scripted planner (noise 0), Fidelity Protocol 1.0
   rollout. Per step the pusher, the block in MuJoCo, and the block the reference world model of the
@@ -17,7 +17,7 @@ policies and verdicts come from the result file, the episode from running the be
 
 Run from a modo-sim checkout with ``pip install -e ".[train,bench]"``:
 
-    MUJOCO_GL=egl python ../modo-website/website/tools/export_home_data.py
+    MUJOCO_GL=egl python ../modo-website/website/tools/export_home_data.py --out-dir ../modo-website/website/web/data
 """
 
 from __future__ import annotations
@@ -152,7 +152,7 @@ def policies_and_verdicts(src: Path, out_p: Path, out_v: Path) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--out-dir", default="docs/assets/data")
+    p.add_argument("--out-dir", default="../modo-website/website/web/data")
     p.add_argument("--skip-episode", action="store_true", help="only the files copied from the result file")
     a = p.parse_args()
     out = Path(a.out_dir)

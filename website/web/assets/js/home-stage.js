@@ -16,7 +16,7 @@ const win = (s, a, b, fade = 0.25) => smooth((s - a) / fade) * (1 - smooth((s - 
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function css(name) {
-  return getComputedStyle(document.body).getPropertyValue(name).trim() || "#888";
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 }
 
 // The T as one outline polygon from its two boxes (bar on top of the stem, as in the MuJoCo scene).
@@ -75,6 +75,7 @@ function dreamMaterial() {
 export function createStage(canvas, data, opts = {}) {
   const two = data.two, pol = data.pol, ver = data.ver;
   const mobile = matchMedia("(max-width: 59.9375em)").matches;
+  const isTouch = matchMedia("(pointer: coarse)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   let dprMax = mobile ? 1.5 : 2;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, dprMax));
@@ -107,8 +108,8 @@ export function createStage(canvas, data, opts = {}) {
   const dream = keep(dreamMaterial());
   const colD = keep(dreamMaterial());
   function applyColors() {
-    ["paper", "ink", "pine", "lav", "ochre"].forEach((k) => (C[k] = new THREE.Color(css("--modo-" + k))));
-    const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+    ["paper", "ink", "pine", "lav", "ochre"].forEach((k) => (C[k] = new THREE.Color(css("--" + k))));
+    const dark = document.documentElement.dataset.theme === "dark";
     mats.ink.color.copy(C.ink); mats.pine.color.copy(C.pine); mats.colP.color.copy(C.pine);
     mats.work.color.copy(C.ink); mats.work.opacity = dark ? 0.06 : 0.045;
     mats.floor.opacity = dark ? 0.35 : 0.16;
@@ -176,7 +177,7 @@ export function createStage(canvas, data, opts = {}) {
   const gapLine = new THREE.Line(gapGeo, mats.gap); gapLine.renderOrder = 3; table.add(gapLine);
 
   // ---------- ch. 3: ten policies as columns (pine = true score, lavender ghost = imagined) ----------
-  const cols = new THREE.Group(); cols.position.x = mobile ? 0 : 0.2; scene.add(cols);
+  const cols = new THREE.Group(); cols.position.x = mobile ? 0 : 0.32; scene.add(cols);
   const P = pol.policies, nP = P.length, CH = 0.42, step = 0.105;
   const colGeo = keep(new THREE.BoxGeometry(0.06, 1, 0.06)); colGeo.translate(0, 0.5, 0);
   const capGeo = keep(new THREE.BoxGeometry(0.076, 0.012, 0.076));
@@ -214,14 +215,14 @@ export function createStage(canvas, data, opts = {}) {
   const K = [
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // hero
     { p: [0.36, 1.30, 0.80], t: [0.0, 0.0, -0.01] },  // two runs
-    { p: [0.24, 0.78, 2.05], t: [0.16, 0.18, 0.0] },  // rankings
+    { p: [0.36, 0.8, 2.15], t: [0.28, 0.18, 0.0] },  // rankings
     { p: [0.0, 1.80, 0.66], t: [0.0, 0.0, 0.02] },    // verdicts
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // tasks
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // command
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // open
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // next
   ];
-  if (mobile) K.forEach((k) => { k.t[0] = k === K[2] ? 0 : k.t[0]; k.p = k.p.map((v, i) => k.t[i] + (v - k.t[i]) * 1.3); if (k === K[2]) k.p[0] = 0.04; });
+  if (mobile) K.forEach((k) => { k.t[0] = k === K[2] ? 0 : k.t[0]; k.p = k.p.map((v, i) => k.t[i] + (v - k.t[i]) * 1.15); if (k === K[2]) k.p[0] = 0.04; });
   const camP = new THREE.Vector3(), camT = new THREE.Vector3(), tmp = new THREE.Vector3();
   let pointer = { x: 0, y: 0 }, topView = false;
 
@@ -399,7 +400,7 @@ export function createStage(canvas, data, opts = {}) {
   function stop() { running = false; cancelAnimationFrame(raf); }
 
   const mo = new MutationObserver(applyColors);
-  mo.observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const ro = new ResizeObserver(resize); ro.observe(canvas);
   applyColors(); resize(); apply();
 
