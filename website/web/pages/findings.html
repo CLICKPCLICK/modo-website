@@ -1,15 +1,16 @@
-<!--{"title": "Findings · Modo", "description": "What Modo found: learned world models can rank Push-T policies almost like physics (Spearman 0.97) yet agree on single pass or fail episodes only weakly (kappa 0.22). Interactive charts from the raw result files.", "path": "findings/", "script": "findings.js", "css": ["findings.css"]}-->
+<!--{"title": "Findings · Modo", "description": "What Modo found: learned world models rank Push-T policies much as physics does (Spearman 0.83 to 0.86 on locked test start states) yet agree on single pass or fail episodes only weakly (kappa 0.18 to 0.28). Interactive charts from the raw result files.", "path": "findings/", "script": "findings.js", "css": ["findings.css"]}-->
 <main id="main">
   <header class="page-head wrap find-head">
     <div>
       <span class="kicker">Findings</span>
       <h1 class="display">Rankings right, verdicts wrong</h1>
-      <p class="lead">The best learned world model orders Push-T policies almost exactly as physics does, yet often disagrees with physics about whether a single episode worked. Every number here is read from a run file.</p>
+      <p class="lead">The best learned world model orders Push-T policies much as physics does, yet often disagrees with physics about whether a single episode worked. Every number here is read from a run file.</p>
       <div class="stats" data-stats>
-        <div class="stat"><b>0.97 ± 0.02</b><span>Spearman: policy order against physics</span></div>
-        <div class="stat"><b>0.22 ± 0.04</b><span>Cohen's kappa: single pass or fail verdicts</span></div>
+        <div class="stat"><b>0.83–0.86</b><span>Spearman on 80 locked test start states, eight non-trivial policies</span></div>
+        <div class="stat"><b>0.18–0.28</b><span>Cohen's kappa: single pass or fail verdicts, same states</span></div>
         <div class="stat"><b>81%</b><span>success of a policy trained only on imagined demos (86% on real demos, one run)</span></div>
       </div>
+      <p class="small" data-dev-note style="margin-top:1.4rem">Three training seeds, Fidelity Protocol 1.0. Part of the verdict gap is a floor no evaluator can beat: in half of the start states checked, a sub-millimetre nudge of the block changes whether the planner succeeds.</p>
     </div>
     <div class="find-hero" aria-hidden="true"><canvas class="find-canvas"></canvas><span class="find-hint small">drag to turn</span></div>
   </header>
@@ -17,7 +18,7 @@
   <section class="section">
     <div class="wrap split">
       <div><span class="kicker">01 · Ranking</span><h2 class="h2">Ten policies, three training seeds</h2>
-        <p style="margin-top:1.2rem">Each row is a policy: its true score in physics (solid) and the score the world model imagines (ring). The three headline models were trained alike, with 20% expert data, and differ only in their training seed.</p>
+        <p style="margin-top:1.2rem">Each row is a policy: its true score in physics (solid) and the score the world model imagines (ring), on the 80 locked test start states. The three headline models were trained alike, with 20% expert data, and differ only in their training seed.</p>
         <div class="rank-tools" role="group" aria-label="Training seed" data-seeds></div>
         <div class="stats" data-seed-stats></div></div>
       <div><figure class="chart" data-dumbbell></figure><p class="src" data-dumbbell-src></p></div>

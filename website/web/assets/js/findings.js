@@ -18,14 +18,17 @@ function label(n) {
 }
 
 function stats(R) {
-  const S = R.headline_seeds, sp = S.map((s) => s.spearman), k = S.map((s) => s.kappa);
+  const T = R.test_seeds, core = T.map((s) => s.spearman_core), k = T.map((s) => s.kappa);
+  const rng = (v) => `${Math.min(...v).toFixed(2)}–${Math.max(...v).toFixed(2)}`;
   const box = $("[data-stats]").children;
-  box[0].querySelector("b").textContent = `${mean(sp).toFixed(2)} ± ${sd(sp).toFixed(2)}`;
-  box[1].querySelector("b").textContent = `${mean(k).toFixed(2)} ± ${sd(k).toFixed(2)}`;
+  box[0].querySelector("b").textContent = rng(core);
+  box[1].querySelector("b").textContent = rng(k);
+  const D = R.headline_seeds, dsp = D.map((s) => s.spearman), dk = D.map((s) => s.kappa);
+  $("[data-dev-note]").insertAdjacentText("afterbegin", `With the random and hold anchors: Spearman ${rng(T.map((s) => s.spearman))}. On the development start states the same models give ${mean(dsp).toFixed(2)} ± ${sd(dsp).toFixed(2)} and kappa ${mean(dk).toFixed(2)} ± ${sd(dk).toFixed(2)}. `);
 }
 
 function dumbbell(R) {
-  const fig = $("[data-dumbbell]"), S = R.headline_seeds;
+  const fig = $("[data-dumbbell]"), S = R.test_seeds;
   const names = S[0].policies.map((p) => p.name).sort((a, b) => S[0].policies.find((p) => p.name === b).true - S[0].policies.find((p) => p.name === a).true);
   const W = 560, rowH = 34, L = 190, Rm = 20, T = 10, H = T + names.length * rowH + 40;
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "True and imagined score per policy" });
@@ -53,7 +56,7 @@ function dumbbell(R) {
       r.ln.setAttribute("x1", x(p.true)); r.ln.setAttribute("x2", x(p.dream));
       r.lb.classList.toggle("sw", swaps.has(r.n));
     });
-    $("[data-seed-stats]").innerHTML = `<div class="stat"><b>${cur.spearman.toFixed(3)}</b><span>Spearman</span></div><div class="stat"><b>${cur.kappa.toFixed(2)}</b><span>kappa (all 800 episodes)</span></div><div class="stat"><b>${Math.round(cur.false_fail * 100)}%</b><span>true passes the model fails</span></div>`;
+    $("[data-seed-stats]").innerHTML = `<div class="stat"><b>${cur.spearman_core.toFixed(2)}</b><span>Spearman, 8 non-trivial policies (${cur.spearman.toFixed(2)} with anchors)</span></div><div class="stat"><b>${cur.kappa.toFixed(2)}</b><span>kappa (all 800 episodes)</span></div><div class="stat"><b>${Math.round(cur.false_fail * 100)}%</b><span>true passes the model fails</span></div>`;
     $("[data-dumbbell-src]").textContent = `Source: ${cur.file}. Lavender names: a pair the model orders differently from physics.`;
     $$("[data-seeds] button").forEach((b, i) => b.classList.toggle("is-on", i === k));
   }
@@ -93,7 +96,7 @@ function field(R) {
   const canvas = $(".find-canvas"), host = $(".find-hero");
   const renderer = makeRenderer(canvas);
   const scene = new THREE.Scene(), Lt = lights(scene);
-  const S = R.headline_seeds;
+  const S = R.test_seeds;
   const names = S[0].policies.map((p) => p.name).sort((a, b) => S[0].policies.find((p) => p.name === b).true - S[0].policies.find((p) => p.name === a).true);
   const grp = new THREE.Group(); scene.add(grp);
   const H = 0.5, step = 0.13, sz = 0.07;

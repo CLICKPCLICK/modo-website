@@ -32,7 +32,7 @@
       <h2>Ten policies, two rankings</h2>
       <p>One episode can go wrong. What matters for choosing a policy is the order. Modo scores ten policies on 80 start states, in physics and in the world model, and compares the two rankings.</p>
       <p><b>Spearman</b> asks whether the order is the same (1 means identical). <b>MMRV</b> asks how much true score the worst mistake costs: swapping two nearly equal policies costs little.</p>
-      <p>The best world model ranks this pool with Spearman <b data-bind="pol.spearman">0.988</b> and MMRV <b data-bind="pol.mmrv">0.0022</b>. It swaps <b data-bind="pol.n_swaps">1</b> pair: two Diffusion Policy checkpoints that physics scores almost the same.</p>
+      <p>On the development start states, the best world model ranks this pool with Spearman <b data-bind="pol.spearman">0.988</b> and MMRV <b data-bind="pol.mmrv">0.0022</b>. It swaps <b data-bind="pol.n_swaps">1</b> pair: two Diffusion Policy checkpoints that physics scores almost the same.</p>
       <div class="mh-bars" data-bars></div>
       <p class="src" data-src="pol">Source: research/results/push_t/fidelity_wm_big_mix20_s2_mixed_80seeds_v02_kaggle_run83d.json.</p>
     </section>
@@ -41,7 +41,7 @@
       <span class="kicker">03</span>
       <h2>Rankings right, verdicts wrong</h2>
       <p>Now single episodes. Each tile is one start state of the scripted planner: did the block reach the target, in physics and in the world model? For this policy they agree on <b data-bind="ver.agree">0.62</b> of episodes, and the model fails <b data-bind="ver.ff">63%</b> of the episodes that physics passes.</p>
-      <p>Over three training seeds the best world model ranks policies with <b>Spearman 0.97 ± 0.02</b> but agrees with physics on single pass or fail episodes with <b>Cohen's kappa 0.22 ± 0.04</b> (Protocol 1.0, 80 start states).</p>
+      <p>On 80 locked test start states the best world model (three training seeds) ranks the eight non-trivial policies with <b>Spearman 0.83 to 0.86</b>, but agrees with physics on single pass or fail episodes with <b>Cohen's kappa only 0.18 to 0.28</b> (Protocol 1.0). Part of this is a floor no evaluator can beat: in half of the start states checked, a sub-millimetre nudge of the block changes whether the planner succeeds.</p>
       <div class="mh-tiles" data-tiles></div>
       <p class="legend"><span><i class="sw-p"></i>pass in both</span><span><i class="sw-f"></i>fail in both</span><span><i class="sw-d"></i>they disagree</span></p>
       <p>A world model can be a good judge of which policy is better and a poor judge of whether one episode worked. Modo reports both, always next to the physics oracle: exact physics through the same pipeline.</p>

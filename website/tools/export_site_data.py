@@ -178,7 +178,18 @@ def results(root: Path) -> dict:
                       "mmrv": round(s["mmrv"], 4),
                       "policies": [{"name": p["policy"], "true": round(p["gt_final_coverage"], 3),
                                     "dream": round(p["wm_final_coverage"], 3)} for p in d["policies"]]})
-    return {"dose": dose, "headline_seeds": seeds,
+    test = []
+    for f in ["fidelity_wm_big_mix20_s0_mixed_80seeds_p10_test_kaggle_run88b.json",
+              "fidelity_wm_big_mix20_s1_mixed_80seeds_p10_test_kaggle_run88c.json",
+              "fidelity_wm_big_mix20_s2_mixed_80seeds_p10_test_kaggle_run88d.json"]:
+        d = json.loads((root / "research/results/push_t" / f).read_text())
+        s = d["summary"]
+        test.append({"file": "research/results/push_t/" + f, "spearman": round(s["spearman"], 3),
+                     "spearman_core": round(s["core"]["spearman"], 3), "kappa": round(s["verdicts"]["kappa"], 3),
+                     "false_fail": round(s["verdicts"]["false_fail_rate"], 3), "mmrv": round(s["mmrv"], 4),
+                     "policies": [{"name": p["policy"], "true": round(p["gt_final_coverage"], 3),
+                                   "dream": round(p["wm_final_coverage"], 3)} for p in d["policies"]]})
+    return {"dose": dose, "headline_seeds": seeds, "test_seeds": test,
             "source_dose": "research/results/push_t/expert_dose_response_summary.json"}
 
 
@@ -186,6 +197,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", nargs="*", help="task ids to export (default: all)")
+    ap.add_argument("--results-only", action="store_true", help="write results.json only")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     root = Path(".")
@@ -194,7 +206,7 @@ def main() -> None:
     ids = [s.id for s in gym.registry.values() if s.id.startswith("Modo") and s.id not in SKIP]
     ids = [i for i in ids if i in table and (not a.only or i in a.only)]
     tasks = []
-    for i in ids:
+    for i in ([] if a.results_only else ids):
         try:
             e = task_entry(i, table[i])
         except Exception as exc:  # noqa: BLE001  a task without a usable expert is left out, not faked
@@ -202,7 +214,8 @@ def main() -> None:
             continue
         print(i, e["steps"], "steps", "solved" if e["success"] else "NOT solved", len(e["geoms"]), "geoms", len(e["frames"]), "frames")
         tasks.append(e)
-    (out / "tasks.json").write_text(json.dumps({"modo_commit": commit, "tasks": tasks}, separators=(",", ":")))
+    if not a.results_only:
+        (out / "tasks.json").write_text(json.dumps({"modo_commit": commit, "tasks": tasks}, separators=(",", ":")))
     (out / "results.json").write_text(json.dumps({"modo_commit": commit, **results(root)}, separators=(",", ":")))
     print("wrote", out)
 
