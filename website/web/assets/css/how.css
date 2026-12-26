@@ -1,0 +1,44 @@
+/* Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0 — How it works */
+.how { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-top: 1px solid var(--rule); }
+.how__stage { grid-column: 2; grid-row: 1; position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); }
+.how__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.how__labels { position: absolute; left: 0; right: 0; top: 1.6rem; display: grid; grid-template-columns: 1fr 1fr; text-align: center; font: 600 .78rem var(--mono); }
+.how__readout { position: absolute; left: 0; right: 0; bottom: 1.6rem; display: flex; justify-content: center; gap: 2rem; font: 500 .78rem var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.how__steps { grid-column: 1; grid-row: 1; width: auto; margin: 0; padding: 0 clamp(1.2rem, 5vw, 4.5rem); }
+.how__step { min-height: calc(100vh - var(--nav)); display: flex; flex-direction: column; justify-content: center; max-width: 30rem; opacity: .28; transition: opacity .4s; }
+.how__step.is-on { opacity: 1; }
+.how__step .h2 { margin-bottom: 1.1rem; }
+.how.is-static .how__stage { display: none; }
+.how.is-static { grid-template-columns: 1fr; }
+.how.is-static .how__step { min-height: 0; padding: 3rem 0; opacity: 1; }
+@media (max-width: 60em) {
+  .how { grid-template-columns: 1fr; }
+  .how__stage { grid-column: 1; height: 46vh; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .how__steps { grid-row: 2; }
+  .how__step { min-height: 70vh; }
+}
+
+.rank-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.copy.is-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.rank { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.rank li { display: grid; grid-template-columns: 1.6rem 1fr 9rem 3.2rem; align-items: center; gap: .7rem; padding: .5rem .7rem; border: 1px solid var(--rule); border-radius: var(--r);
+  background: var(--paper); cursor: grab; font-size: .86rem; user-select: none; touch-action: none; transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .2s, box-shadow .2s; }
+.rank li:hover { border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.rank li.is-drag { cursor: grabbing; box-shadow: 0 10px 30px -12px #0005; z-index: 2; position: relative; transition: none; }
+.rank li.is-wrong { border-color: color-mix(in srgb, var(--lav) 60%, transparent); }
+.rank .pos { font: 600 .72rem var(--mono); color: var(--muted); }
+.rank .bar { height: 6px; background: var(--rule); border-radius: 2px; position: relative; }
+.rank .bar i { position: absolute; inset: 0 auto 0 0; background: var(--pine); border-radius: 2px; }
+.rank .v { font: .74rem var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.rank-score { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.8rem; }
+
+.cm { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; max-width: 30rem; font-size: .84rem; }
+.cm > div { padding: 1rem; border-radius: var(--r); display: grid; gap: .2rem; }
+.cm .h { padding: .3rem .2rem; font: 600 .72rem var(--mono); color: var(--muted); align-self: end; }
+.cm .vh { writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; justify-self: center; }
+.cm b { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cm .ok { background: color-mix(in srgb, var(--pine) 14%, transparent); }
+.cm .bad { background: color-mix(in srgb, var(--lav) 18%, transparent); }
+.cm-kappa { margin-top: 1.4rem; }
+.refs { display: grid; gap: 2rem; }
+.refs .h3 { margin-bottom: .6rem; }

@@ -1,0 +1,29 @@
+/* Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0 — Findings */
+.find-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; align-items: center; }
+.find-head .stat b { font-size: clamp(1.7rem, 2.8vw, 2.5rem); }
+.find-hero { position: relative; aspect-ratio: 1 / 1; cursor: grab; touch-action: pan-y; }
+.find-hero:active { cursor: grabbing; }
+.find-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.find-hint { position: absolute; right: 0; bottom: 0; font-family: var(--mono); }
+.no-3d .find-hero { display: none; }
+@media (max-width: 60em) { .find-head { grid-template-columns: 1fr; } .find-hero { max-height: 70vw; justify-self: center; width: 100%; } }
+.rank-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.6rem; }
+.copy.is-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chart { margin: 0; }
+.chart svg { width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
+.chart .ax { stroke: var(--rule); }
+.chart .tk { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+.chart .lb { fill: var(--ink); font-size: 12.5px; }
+.chart .lb.sw { fill: var(--lav); font-weight: 700; }
+.chart .link { stroke: var(--ink); stroke-opacity: .22; stroke-width: 1.5; transition: all .6s cubic-bezier(.2,.7,.2,1); }
+.chart .dt { fill: var(--pine); transition: cx .6s cubic-bezier(.2,.7,.2,1); }
+.chart .dd { fill: var(--paper); stroke: var(--lav); stroke-width: 2.4; transition: cx .6s cubic-bezier(.2,.7,.2,1); }
+.chart .band { fill: var(--pine); fill-opacity: .12; }
+.chart .line { fill: none; stroke: var(--pine); stroke-width: 2.5; }
+.chart .seed { fill: var(--pine); fill-opacity: .4; }
+.chart .mean { fill: var(--paper); stroke: var(--pine); stroke-width: 2.5; cursor: pointer; }
+.chart .mean:hover, .chart .mean:focus { fill: var(--pine); outline: none; }
+.chart .ref { stroke: var(--ink); stroke-opacity: .35; stroke-dasharray: 5 5; }
+.honest { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.1rem; }
+.honest li { padding-left: 1.2rem; border-left: 2px solid var(--rule); max-width: 60ch; }
+@media (prefers-reduced-motion: reduce) { .chart * { transition: none !important; } }

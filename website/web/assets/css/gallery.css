@@ -1,0 +1,35 @@
+/* Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0 — Tasks gallery */
+.gal-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+.page-head, .gal-grid, .gal-foot, .foot { position: relative; }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 2.6rem 2rem; padding-bottom: 6rem; }
+.gal-card { display: grid; gap: .9rem; text-decoration: none; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; text-align: left; font: inherit; }
+.gal-view { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
+  background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--paper-2) 80%, var(--paper)), var(--paper)); border: 1px solid var(--rule);
+  transition: border-color .2s, transform .35s cubic-bezier(.2,.7,.2,1); }
+.gal-card:hover .gal-view, .gal-card:focus-visible .gal-view { border-color: color-mix(in srgb, var(--ink) 40%, transparent); transform: translateY(-3px); }
+.gal-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.is-3d .gal-card .gal-svg { visibility: hidden; }
+.gal-meta { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.gal-id { font: 600 .82rem var(--mono); }
+.gal-goal { font-size: .95rem; line-height: 1.4; color: color-mix(in srgb, var(--ink) 82%, transparent); margin: 0; }
+.gal-play { position: absolute; left: .8rem; bottom: .7rem; font: 600 .66rem var(--mono); color: var(--muted); opacity: 0; transition: opacity .2s; }
+.gal-card:hover .gal-play, .gal-card.is-playing .gal-play { opacity: 1; }
+.gal-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--ochre); width: 0; }
+.gal-foot { padding: 5rem 0 7rem; border-top: 1px solid var(--rule); }
+
+.gal-dialog { width: min(76rem, 96vw); max-height: 92vh; padding: 0; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); color: var(--ink);
+  display: none; grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); overflow: hidden; }
+.gal-dialog[open] { display: grid; }
+.gal-dialog::backdrop { background: color-mix(in srgb, var(--paper) 55%, transparent); backdrop-filter: blur(6px); }
+.gal-dialog__view { position: relative; min-height: 28rem; background: radial-gradient(120% 100% at 50% 0%, var(--paper-2), var(--paper)); }
+.gal-dialog__view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gal-dialog__side { padding: 2.2rem 2rem 1.6rem; position: relative; overflow-y: auto; display: grid; align-content: start; gap: .9rem; }
+.gal-dialog__side .h3 { padding-right: 2.5rem; }
+.gal-close { position: absolute; right: 1rem; top: 1rem; }
+.gal-scrub { display: flex; align-items: center; gap: .7rem; }
+.gal-scrub input { flex: 1; accent-color: var(--ochre); }
+.gal-scrub .small { min-width: 4.5em; text-align: right; }
+@media (max-width: 52em) {
+  .gal-dialog { grid-template-columns: 1fr; overflow-y: auto; }
+  .gal-dialog__view { min-height: 52vw; aspect-ratio: 4 / 3; }
+}

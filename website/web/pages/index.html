@@ -1,0 +1,85 @@
+<!--{"title": "Modo: can you trust a world model's opinion of your robot policy?", "description": "Modo runs the same robot policies in MuJoCo physics and inside a learned world model, and checks whether the world model ranks them the way physics does. Open source; runs on a laptop CPU.", "path": "", "script": "home.js", "css": ["home.css"]}-->
+<main id="main">
+<div class="mh" data-modo-home>
+  <div class="mh-stage" aria-hidden="true">
+    <canvas class="mh-canvas"></canvas>
+    <div class="mh-hud"><span data-hud="time">t = 0.00 s</span><span class="mh-hud__bar"><i data-hud="bar"></i></span><span class="mh-hud__gap" data-hud="gap">gap 0.0 cm</span></div>
+    <div class="mh-tip" data-hud="tip" hidden></div>
+  </div>
+  <nav class="mh-rail" aria-label="Chapters on this page"><ol data-rail></ol></nav>
+
+  <div class="mh-story">
+    <section class="mh-ch mh-ch--hero" id="start" data-title="Start">
+      <span class="kicker">An open simulator and benchmark for robot world models</span>
+      <h1>Can you trust a world model's opinion of your robot policy?</h1>
+      <p class="mh-lead">Modo runs the same policies in MuJoCo physics and inside a learned world model, and checks whether the world model ranks them the way physics does.</p>
+      <div class="actions"><a class="btn btn--primary" href="{root}benchmark/">Score your world model</a><a class="btn" href="{root}how-it-works/">How it works</a></div>
+      <div class="pip"><code>pip install modo-sim</code><button class="copy" type="button" data-copy="pip install modo-sim">Copy</button></div>
+      <p class="mh-note">On the table: the solid block is MuJoCo physics, the translucent one is what a world model imagines from the same start. Scroll to let time run.</p>
+    </section>
+
+    <section class="mh-ch" id="two-runs" data-title="Same start, two runs">
+      <span class="kicker">01</span>
+      <h2>Same start, two runs</h2>
+      <p>Modo runs a policy from one start state twice: once in MuJoCo, once inside the world model. Both see the same first camera frames and get the same actions. Only the world decides what happens next.</p>
+      <p>The line between the blocks is the world model's error, measured as it happens. In this episode it ends at <b data-bind="two.final_gap">16.1</b> cm: physics finishes the task (coverage <span data-bind="two.physics_final_coverage">1.00</span>), the world model imagines the block somewhere else (coverage <span data-bind="two.dream_final_coverage">0.00</span>). Over the first twenty start states the median gap at the end is <b data-bind="two.median_gap">5.4</b> cm.</p>
+      <p class="src" data-src="two">Source: ModoPushT-v0, start state 200001, scripted planner, Fidelity Protocol 1.0 rollout, reference world model of clickpclick/modo-fidelity-kit.</p>
+    </section>
+
+    <section class="mh-ch" id="rankings" data-title="Ten policies, two rankings">
+      <span class="kicker">02</span>
+      <h2>Ten policies, two rankings</h2>
+      <p>One episode can go wrong. What matters for choosing a policy is the order. Modo scores ten policies on 80 start states, in physics and in the world model, and compares the two rankings.</p>
+      <p><b>Spearman</b> asks whether the order is the same (1 means identical). <b>MMRV</b> asks how much true score the worst mistake costs: swapping two nearly equal policies costs little.</p>
+      <p>The best world model ranks this pool with Spearman <b data-bind="pol.spearman">0.988</b> and MMRV <b data-bind="pol.mmrv">0.0022</b>. It swaps <b data-bind="pol.n_swaps">1</b> pair: two Diffusion Policy checkpoints that physics scores almost the same.</p>
+      <div class="mh-bars" data-bars></div>
+      <p class="src" data-src="pol">Source: research/results/push_t/fidelity_wm_big_mix20_s2_mixed_80seeds_v02_kaggle_run83d.json.</p>
+    </section>
+
+    <section class="mh-ch" id="verdicts" data-title="Rankings right, verdicts wrong">
+      <span class="kicker">03</span>
+      <h2>Rankings right, verdicts wrong</h2>
+      <p>Now single episodes. Each tile is one start state of the scripted planner: did the block reach the target, in physics and in the world model? For this policy they agree on <b data-bind="ver.agree">0.62</b> of episodes, and the model fails <b data-bind="ver.ff">63%</b> of the episodes that physics passes.</p>
+      <p>Over three training seeds the best world model ranks policies with <b>Spearman 0.97 ± 0.02</b> but agrees with physics on single pass or fail episodes with <b>Cohen's kappa 0.22 ± 0.04</b> (Protocol 1.0, 80 start states).</p>
+      <div class="mh-tiles" data-tiles></div>
+      <p class="legend"><span><i class="sw-p"></i>pass in both</span><span><i class="sw-f"></i>fail in both</span><span><i class="sw-d"></i>they disagree</span></p>
+      <p>A world model can be a good judge of which policy is better and a poor judge of whether one episode worked. Modo reports both, always next to the physics oracle: exact physics through the same pipeline.</p>
+      <p class="src" data-src="ver">Source: same result file; episodes of the scripted planner, pass = final coverage at least 0.95.</p>
+    </section>
+
+    <section class="mh-ch" id="tasks" data-title="Tasks">
+      <span class="kicker">04</span>
+      <h2>Every task, one API</h2>
+      <p>Pushing a T, an L, a U or any shape; contact-rich variants, random goals, an arm-driven Push-T, peg insertion and pick-and-place. Each is a standard Gymnasium environment with a scripted expert.</p>
+      <div class="code"><span class="k">import</span> gymnasium <span class="k">as</span> gym, modo_sim
+env = gym.make(<span class="s">"ModoPushT-v0"</span>)
+obs, info = env.reset(seed=<span class="s">42</span>)</div>
+      <div class="actions"><a class="btn" href="{root}gallery/">See every task in 3D</a></div>
+    </section>
+
+    <section class="mh-ch" id="command" data-title="One command">
+      <span class="kicker">05</span>
+      <h2>Two methods, one command</h2>
+      <p>Your world model needs <code>reset</code> (first frames in, poses out) and <code>step</code> (one action in, the next pose out). Then one command runs the policies in physics and in your model and lists the pairs it puts in the wrong order.</p>
+      <div class="term"><div class="term__bar"><span></span><span></span><span></span><b>modo-eval --world-model kit</b><button class="copy" type="button" data-copy="modo-eval --world-model kit">Copy</button></div><pre data-term></pre></div>
+      <p class="src">Real output of the quick track (a smoke test: 5 policies, 5 start states) with the kit's reference world model on one CPU core.</p>
+    </section>
+
+    <section class="mh-ch" id="open" data-title="Open and free">
+      <span class="kicker">06</span>
+      <h2>Open, free, reproducible</h2>
+      <div class="stats">
+        <div class="stat"><b>₹0</b><span>compute bill: a laptop CPU and free Kaggle and Colab GPUs</span></div>
+        <div class="stat"><b>81%</b><span>success of a policy trained only on imagined demos (86% from real demos, one run)</span></div>
+        <div class="stat"><b>Apache-2.0</b><span>code, models and data, every number linked to its run file</span></div>
+      </div>
+    </section>
+
+    <section class="mh-ch mh-ch--end" id="next" data-title="Next step">
+      <span class="kicker">07</span>
+      <h2>Next step</h2>
+      <div class="mh-links"><a href="{root}getting-started/">Get started</a><a href="{root}findings/">Read the findings</a><a href="{root}benchmark/submit/">Submit to the leaderboard</a></div>
+    </section>
+  </div>
+</div>
+</main>

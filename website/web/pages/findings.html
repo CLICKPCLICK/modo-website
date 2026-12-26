@@ -1,0 +1,55 @@
+<!--{"title": "Findings · Modo", "description": "What Modo found: learned world models can rank Push-T policies almost like physics (Spearman 0.97) yet agree on single pass or fail episodes only weakly (kappa 0.22). Interactive charts from the raw result files.", "path": "findings/", "script": "findings.js", "css": ["findings.css"]}-->
+<main id="main">
+  <header class="page-head wrap find-head">
+    <div>
+      <span class="kicker">Findings</span>
+      <h1 class="display">Rankings right, verdicts wrong</h1>
+      <p class="lead">The best learned world model orders Push-T policies almost exactly as physics does, yet often disagrees with physics about whether a single episode worked. Every number here is read from a run file.</p>
+      <div class="stats" data-stats>
+        <div class="stat"><b>0.97 ± 0.02</b><span>Spearman: policy order against physics</span></div>
+        <div class="stat"><b>0.22 ± 0.04</b><span>Cohen's kappa: single pass or fail verdicts</span></div>
+        <div class="stat"><b>81%</b><span>success of a policy trained only on imagined demos (86% on real demos, one run)</span></div>
+      </div>
+    </div>
+    <div class="find-hero" aria-hidden="true"><canvas class="find-canvas"></canvas><span class="find-hint small">drag to turn</span></div>
+  </header>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><span class="kicker">01 · Ranking</span><h2 class="h2">Ten policies, three training seeds</h2>
+        <p style="margin-top:1.2rem">Each row is a policy: its true score in physics (solid) and the score the world model imagines (ring). The three headline models were trained alike, with 20% expert data, and differ only in their training seed.</p>
+        <div class="rank-tools" role="group" aria-label="Training seed" data-seeds></div>
+        <div class="stats" data-seed-stats></div></div>
+      <div><figure class="chart" data-dumbbell></figure><p class="src" data-dumbbell-src></p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><span class="kicker">02 · Training data</span><h2 class="h2">How much expert data does a world model need?</h2>
+        <p style="margin-top:1.2rem">World models trained on random play plus a share of expert episodes. The ranking improves up to 30 to 40% expert data, then gets worse again: past that the model starts to over-rate some Diffusion Policy checkpoints. Seed-to-seed spread is as large as the gap between neighbouring shares, so read the shape, not single points.</p>
+        <p class="small">Protocol v0.1, 30 start states; not comparable with the Protocol 1.0 numbers above.</p></div>
+      <div><figure class="chart" data-dose></figure><p class="src" data-dose-src></p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><span class="kicker">03 · Honesty</span><h2 class="h2">What Modo is not (yet)</h2></div>
+      <ul class="honest">
+        <li><b>Not a real-robot result.</b> All benchmark numbers are in simulation; the real Push-T row replays public recordings.</li>
+        <li><b>Small tasks.</b> Pushing in a plane and a simple two-finger gripper; the arm-driven Push-T is experimental.</li>
+        <li><b>Few seeds in places.</b> The policy trained in imagination rests on one run, and some tracks on two or three training seeds.</li>
+        <li><b>Young.</b> Fidelity Protocol 1.0 is fixed; scores from older protocols (v0.1) are not comparable with it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><h2 class="h2">All the numbers</h2></div>
+      <div><p>The full tables, every track and every caveat are in the docs; the raw output of every run, with the notebook that produced it, is in the repository.</p>
+        <div class="actions"><a class="btn btn--primary" href="{root}benchmark/results/">Benchmark results</a><a class="btn" href="{root}benchmark/leaderboard/">Leaderboard</a><a class="btn" href="https://github.com/CLICKPCLICK/modo-sim/tree/main/research/results">research/results</a></div></div>
+    </div>
+  </section>
+</main>

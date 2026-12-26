@@ -1,0 +1,77 @@
+<!--{"title": "How it works · Modo", "description": "How the Modo Fidelity Benchmark checks a world model: the same policy from the same start, once in MuJoCo and once in the world model, scored the same way, then compared by ranking (Spearman, MMRV) and by single episodes (kappa).", "path": "how-it-works/", "script": "how.js", "css": ["how.css"]}-->
+<main id="main">
+  <header class="page-head wrap">
+    <span class="kicker">How it works</span>
+    <h1 class="display">One policy, two worlds, one score each</h1>
+    <p class="lead">A world model is a learned simulator: give it camera frames and an action, it predicts what happens next. Modo checks whether it judges robot policies the way real physics does, on tasks where physics gives the exact answer.</p>
+  </header>
+
+  <section class="how" data-how>
+    <div class="how__stage" aria-hidden="true">
+      <canvas class="how__canvas"></canvas>
+      <div class="how__labels"><span class="p">MuJoCo physics</span><span class="d">World model</span></div>
+      <div class="how__readout"><span data-r="t">t = 0.00 s</span><span class="p" data-r="p"></span><span class="d" data-r="d"></span></div>
+    </div>
+    <div class="how__steps wrap">
+      <article class="how__step" data-step="0"><span class="kicker">Step 1</span><h2 class="h2">Same start</h2>
+        <p>Both worlds begin in the same state: the block, the pusher and the target exactly where MuJoCo put them for this start state. The world model only gets to see it through the first camera frames, the way a robot would.</p></article>
+      <article class="how__step" data-step="1"><span class="kicker">Step 2</span><h2 class="h2">Same policy, same actions</h2>
+        <p>The policy acts in each world on its own. In this replay both worlds receive exactly the actions that were executed in physics, so any difference comes from the world, not the policy.</p>
+        <p class="small">Fidelity Protocol 1.0 keeps the policy in step with its physics episode when imagination begins and executes the same delta commands in both worlds.</p></article>
+      <article class="how__step" data-step="2"><span class="kicker">Step 3</span><h2 class="h2">Each world decides</h2>
+        <p>MuJoCo integrates contact and friction. The world model predicts the next pose from what it learned. Small errors compound: the imagined block drifts, and the policy, reading the imagined state, reacts to a world that is no longer there.</p></article>
+      <article class="how__step" data-step="3"><span class="kicker">Step 4</span><h2 class="h2">Score both the same way</h2>
+        <p>Coverage: how much of the target the block covers after 150 steps of 20 ms. Physics gives the true score, the world model the imagined one. An episode passes at coverage 0.95.</p>
+        <p class="src" data-src>Source: home_two_runs.json, exported from a Protocol 1.0 rollout.</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><span class="kicker">Step 5</span><h2 class="h2">Many policies: compare the order</h2>
+        <p style="margin-top:1.2rem">Repeat for every policy and many start states. Then ask two questions of the ranking. <b>Spearman</b>: is the order the same? <b>MMRV</b>: how much true score does the worst mistake cost?</p>
+        <p class="small">Real scores of ten Push-T policies. Switch the order, or drag a row to make your own mistakes and watch both numbers react.</p></div>
+      <div>
+        <div class="rank-tools" role="group" aria-label="Order"><button class="copy is-on" type="button" data-order="true">Physics order</button><button class="copy" type="button" data-order="dream">World model order</button><button class="copy" type="button" data-order="reset">Reset</button></div>
+        <ol class="rank" data-rank></ol>
+        <div class="rank-score"><div class="stat"><b class="num" data-sp>1.000</b><span>Spearman of this order against physics</span></div><div class="stat"><b class="num" data-mm>0.000</b><span>MMRV: true score lost by the worst swap</span></div></div>
+        <p class="src" data-rank-src></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><span class="kicker">Step 6</span><h2 class="h2">Single episodes: compare the verdicts</h2>
+        <p style="margin-top:1.2rem">Ranking can be right while single verdicts are wrong. For every episode: did it pass in physics, did it pass in the world model? <b>Cohen's kappa</b> measures agreement beyond chance: 1 is perfect, 0 is no better than guessing from the pass rates.</p></div>
+      <div>
+        <div class="cm" data-cm></div>
+        <p class="src" data-cm-src></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><span class="kicker">Step 7</span><h2 class="h2">Read every score against two references</h2></div>
+      <div class="refs">
+        <div><h3 class="h3"><span class="p">Physics oracle</span></h3><p>Exact physics run through the same pipeline, with the same velocity estimate a pose-predicting model gets. The best any model can expect: if the oracle cannot separate two policies, no world model will.</p></div>
+        <div><h3 class="h3">Frozen world</h3><p>A "model" in which the block never moves. It scores every policy the same, so its correlations are undefined: the floor that any useful model must beat.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><h2 class="h2">Try it on your model</h2><p style="margin-top:1.2rem">Two methods to write, one command to run, a few minutes on a CPU.</p>
+        <div class="actions"><a class="btn btn--primary" href="{root}benchmark/">Score your world model</a><a class="btn" href="{root}benchmark/protocol/">Read Protocol 1.0</a></div></div>
+      <div class="code"><span class="k">from</span> modo_sim.bench.world_model_api <span class="k">import</span> WorldModelAPI
+
+<span class="k">class</span> MyWorldModel(WorldModelAPI):
+    <span class="k">def</span> reset(self, frames, actions, states=None): ...  <span class="c"># -> (context, 6) poses</span>
+    <span class="k">def</span> step(self, action): ...                          <span class="c"># -> (6,) next pose</span>
+
+<span class="c"># $ modo-eval --world-model my_wm:MyWorldModel</span></div>
+    </div>
+  </section>
+</main>

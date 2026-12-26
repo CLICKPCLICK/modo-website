@@ -1,0 +1,165 @@
+/* Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0
+   Home page (overrides/home.html): one fixed 3D stage, text chapters scrolling over it.
+   Tokens come from modo.css. Static essay first; .is-3d is set by assets/home/main.js. */
+
+.mh { --mh-col: min(40rem, 42vw); position: relative; }
+
+/* ---------- stage ---------- */
+.mh-stage { display: none; }
+.mh.is-3d .mh-stage {
+  display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+.mh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mh.is-3d .mh-canvas { pointer-events: auto; touch-action: pan-y; }
+.mh-hud {
+  position: absolute; right: clamp(1rem, 4vw, 3.5rem); bottom: 1.4rem; width: min(26rem, 46vw);
+  display: flex; align-items: center; gap: 0.75rem; font: 500 0.72rem/1 var(--mono);
+  color: color-mix(in srgb, var(--ink) 72%, transparent); font-variant-numeric: tabular-nums;
+  transition: opacity .3s;
+}
+.mh-hud__bar { flex: 1; height: 2px; background: var(--rule); position: relative; }
+.mh-hud__bar i { position: absolute; left: 0; top: -1px; height: 4px; width: 0; background: var(--ink); }
+.mh-hud__gap { color: var(--lav); min-width: 7.5em; text-align: right; }
+.mh-hud[data-off] { opacity: 0; }
+.mh-tip {
+  position: absolute; pointer-events: none; transform: translate(-50%, calc(-100% - 12px));
+  background: var(--ink); color: var(--paper); padding: 0.45rem 0.65rem; border-radius: 6px;
+  font-size: 0.7rem; line-height: 1.45; white-space: nowrap;
+}
+.mh-tip b { font-weight: 700; } .mh-tip .p { color: var(--pine); filter: brightness(1.5); } .mh-tip .d { color: var(--lav); }
+
+/* ---------- rail ---------- */
+.mh-rail { display: none; }
+@media (min-width: 76.25em) {
+  .mh-rail { display: block; position: fixed; right: 1.1rem; top: 50%; transform: translateY(-50%); z-index: 3; }
+  .mh-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .mh-rail a {
+    display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; text-decoration: none;
+    color: var(--ink); font-size: 0.68rem; font-weight: 600;
+  }
+  .mh-rail a span { opacity: 0; transform: translateX(4px); transition: opacity .2s, transform .2s; white-space: nowrap; }
+  .mh-rail a::after { content: ""; width: 14px; height: 2px; background: var(--ink); opacity: 0.25; transition: width .2s, opacity .2s; }
+  .mh-rail a:hover span, .mh-rail a:focus-visible span { opacity: 0.8; transform: none; }
+  .mh-rail a[aria-current="true"]::after { width: 26px; opacity: 1; background: var(--ochre); }
+}
+
+/* ---------- story ---------- */
+.mh-story { position: relative; z-index: 2; pointer-events: none; padding: 0 clamp(1.2rem, 5vw, 4.5rem); max-width: none; margin: 0; }
+.mh-story a, .mh-story button, .mh-story input, .mh-story select, .mh-story form, .mh-story pre, .mh-story code, .mh-story table,
+.mh-story .mh-term, .mh-story .mh-bars, .mh-story .mh-tiles { pointer-events: auto; }
+.mh-ch { max-width: var(--mh-col); padding: 22vh 0 18vh; }
+.mh:not(.is-3d) .mh-ch { max-width: 44rem; padding: 4.5rem 0 2rem; margin: 0 auto; }
+.mh:not(.is-3d) .mh-story { padding-top: 1rem; }
+.mh.is-3d .mh-ch { min-height: 115vh; }
+.mh.is-3d .mh-ch--hero { min-height: 100vh; padding-top: calc(var(--nav) + 14vh); }
+.mh.is-3d .mh-ch--end { min-height: 0; padding-bottom: 6rem; }
+/* readable over the scene without a card: a soft paper wash behind the column only */
+.mh.is-3d .mh-story::before {
+  content: ""; position: fixed; inset: 0 auto 0 0; width: calc(var(--mh-col) + 9vw); z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, var(--paper) 55%, color-mix(in srgb, var(--paper) 70%, transparent) 75%, transparent);
+}
+
+.mh-ch h1 {
+  font-size: clamp(2.6rem, 5.6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800;
+  margin: 0 0 1.4rem; color: var(--ink); max-width: 13ch;
+}
+.mh-ch h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.06; letter-spacing: -0.025em; font-weight: 800; margin: 0 0 1.2rem;
+}
+.mh-ch h3 { font-size: 1.1rem; margin: 2.2rem 0 0.6rem; }
+.mh-ch p, .mh-ch li { font-size: 1.05rem; line-height: 1.58; max-width: 64ch; }
+.mh-ch b, .mh-ch strong { font-variant-numeric: tabular-nums; }
+.mh-lead { font-size: clamp(1.1rem, 1.6vw, 1.3rem) !important; line-height: 1.45; color: color-mix(in srgb, var(--ink) 82%, transparent); }
+.mh-note { font-size: 0.82rem !important; color: var(--muted); margin-top: 2.4rem; max-width: 46ch; }
+.mh-src {
+  font-size: 0.72rem !important; line-height: 1.5; color: var(--muted);
+  border-top: 1px solid var(--rule); padding-top: 0.6rem; margin-top: 1.6rem; max-width: 60ch;
+}
+.mh-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0 1.1rem; }
+.mh-actions p { display: contents; }
+.mh-actions .md-button { margin: 0; padding: 0.7em 1.3em; font-size: 0.9rem; }
+.mh-pip {
+  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+  border: 1px solid var(--rule); border-radius: 6px; font-family: var(--mono); font-size: 0.82rem;
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+}
+.mh-pip code { background: none; padding: 0; font-size: inherit; }
+.mh-pip::before { content: "$"; opacity: 0.45; }
+.mh-pip button, .mh-term__bar button {
+  font: 600 0.72rem var(--sans); cursor: pointer; padding: 0.35rem 0.75rem; border-radius: 6px;
+  border: 1px solid var(--rule); background: transparent; color: var(--ink);
+}
+.mh-pip button:hover, .mh-term__bar button:hover { border-color: var(--ink); }
+.mh-still img { width: 100%; max-width: 40rem; display: block; border-radius: 6px; }
+.mh-still { margin: 1.5rem 0 0; }
+.mh.is-3d .mh-still { display: none; }
+
+/* bars (ch. 3): an HTML twin of the 3D columns, always present, readable without WebGL */
+.mh-bars { display: grid; gap: 0.35rem; margin: 1.6rem 0 0; font-size: 0.74rem; }
+.mh-bar { display: grid; grid-template-columns: 11.5rem 1fr 4.6rem; gap: 0.6rem; align-items: center; }
+.mh-bar__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-bar__track { position: relative; height: 12px; }
+.mh-bar__track i { position: absolute; left: 0; height: 5px; border-radius: 1px; }
+.mh-bar__track .p { top: 0; background: var(--pine); }
+.mh-bar__track .d { top: 7px; background: repeating-linear-gradient(135deg, var(--lav) 0 3px, color-mix(in srgb, var(--lav) 45%, transparent) 3px 5px); }
+.mh-bar__num { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 0.68rem; text-align: right; }
+.mh-bar.is-swap .mh-bar__name { color: var(--lav); font-weight: 700; }
+.mh-bars__key { display: flex; gap: 1.2rem; font-size: 0.7rem; color: var(--muted); margin-top: 0.3rem; }
+.mh-bars__key i { display: inline-block; width: 14px; height: 5px; margin-right: 0.4rem; vertical-align: 1px; }
+.mh-bars__key .p { background: var(--pine); }
+.mh-bars__key .d { background: repeating-linear-gradient(135deg, var(--lav) 0 3px, color-mix(in srgb, var(--lav) 45%, transparent) 3px 5px); }
+@media (max-width: 40em) { .mh-bar { grid-template-columns: 7.4rem 1fr auto; gap: 0.45rem; } .mh-bar__num { white-space: nowrap; font-size: 0.62rem; } .mh-bars__key { flex-wrap: wrap; gap: 0.3rem 1rem; } }
+
+/* tiles (ch. 4): HTML twin of the 3D grid */
+.mh-tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 22rem; margin: 1.4rem 0 0.4rem; }
+.mh-tiles i { aspect-ratio: 1; border-radius: 2px; }
+.mh-tiles .is-pass, .mh-legend .is-pass { background: var(--pine); }
+.mh-tiles .is-fail, .mh-legend .is-fail { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.mh-tiles .is-ff, .mh-legend .is-ff { background: repeating-linear-gradient(135deg, var(--lav) 0 3px, color-mix(in srgb, var(--lav) 40%, transparent) 3px 5px); outline: 1.5px solid var(--pine); outline-offset: -1.5px; }
+.mh-tiles .is-fp, .mh-legend .is-fp { background: var(--lav); }
+.mh-legend { font-size: 0.72rem !important; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; }
+.mh-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: -0.55rem; vertical-align: -1px; }
+
+/* tasks table */
+.mh-ch table:not([class]) { font-size: 0.78rem; background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.mh-ch .md-typeset__table, .mh-ch .md-typeset__scrollwrap { margin: 1rem 0; }
+
+/* terminal (ch. 6), HTML not WebGL */
+.mh-term { border-radius: 6px; overflow: hidden; background: #161B22; color: #D7DEE6; margin: 1.4rem 0 0; border: 1px solid #0003; }
+.mh-term__bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.7rem; border-bottom: 1px solid #ffffff14; }
+.mh-term__bar span { width: 9px; height: 9px; border-radius: 50%; background: #ffffff26; }
+.mh-term__bar b { margin-left: 0.5rem; font: 600 0.72rem var(--mono); flex: 1; color: #fff; }
+.mh-term__bar button { color: #D7DEE6; border-color: #ffffff30; }
+.mh-term__out {
+  margin: 0; padding: 0.9rem 1rem; font: 0.66rem/1.6 var(--mono); white-space: pre; overflow-x: auto;
+  background: none; color: inherit; max-height: 26rem;
+}
+.mh-term__out .ok { color: #7FD1B4; } .mh-term__out .bad { color: #B7AAFF; } .mh-term__out .dim { opacity: 0.55; }
+.mh-term__caret { display: inline-block; width: 0.55em; height: 1em; background: #D7DEE6; vertical-align: -0.15em; animation: mh-blink 1s steps(1) infinite; }
+@keyframes mh-blink { 50% { opacity: 0; } }
+
+.mh-links { display: grid; gap: 0; border-top: 1px solid var(--rule); margin: 1.2rem 0 2rem; }
+.mh-links p { display: contents; }
+.mh-links a {
+  display: flex; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--rule);
+  font-size: clamp(1.2rem, 2vw, 1.55rem); font-weight: 700; letter-spacing: -0.015em; color: var(--ink);
+}
+.mh-links a:hover { color: var(--pine); }
+.mh-ch--end .highlight { max-width: 40rem; }
+
+/* ---------- mobile: the stage becomes a sticky panel on top ---------- */
+@media (max-width: 59.9375em) {
+  .mh { --mh-col: 100%; }
+  .mh.is-3d .mh-stage { position: fixed; top: var(--nav); left: 0; right: 0; bottom: auto; height: 44vh; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .mh.is-3d .mh-story { padding-top: 44vh; }
+  .mh.is-3d .mh-story::before { display: none; }
+  .mh.is-3d .mh-ch { min-height: 90vh; padding: 3rem 0 4rem; background: linear-gradient(var(--paper) 0 0); }
+  .mh.is-3d .mh-ch--hero { padding-top: 2.5rem; min-height: 60vh; }
+  .mh-ch h1 { font-size: 2.35rem; }
+  .mh-hud { left: 1rem; right: 1rem; width: auto; bottom: 0.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) { .mh-term__caret { animation: none; } }
+
+/* text-heavy chapters get a wider column while the scene is dimmed */
+@media (min-width: 60em) { .mh.is-3d .mh-ch#tasks, .mh.is-3d .mh-ch#command { max-width: min(46rem, 52vw); } }
