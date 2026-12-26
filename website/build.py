@@ -9,7 +9,10 @@ The site's pages live in ``docs/``. This script writes the parts that are genera
 * ``docs/assets/data/*.json``: the numbers behind the interactive charts, read straight
   from ``research/results/`` so every point on the site traces back to a result file;
 * ``docs/assets/qr-*.svg``: QR codes for the share page (needs ``qrcode``; skipped if
-  it is not installed).
+  it is not installed);
+* ``docs/benchmark/models/``: one page per leaderboard row, from modo-sim's
+  ``scripts/make_model_pages.py`` (skipped when the checkout has no such script), linked from the
+  leaderboard page.
 
     python website/build.py && mkdocs build -f website/mkdocs.yml
 """
@@ -18,6 +21,8 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -177,9 +182,25 @@ def write_qr() -> None:
     print("wrote QR codes")
 
 
+def write_model_pages() -> None:
+    """Per-model pages (modo-sim issue #270), and a link to them at the top of the leaderboard page."""
+    script = ROOT / "scripts" / "make_model_pages.py"
+    if not script.exists():
+        print("no scripts/make_model_pages.py in this modo-sim checkout; model pages skipped")
+        return
+    subprocess.run([sys.executable, str(script)], cwd=ROOT, check=True)
+    board = ROOT / "docs" / "benchmark" / "leaderboard.md"
+    text = board.read_text()
+    marker = "</div>\n"
+    link = ("\nEvery row also has its own page with the numbers, the per-policy scores, the command and the result "
+            "file: [model pages](models/index.md).\n")
+    board.write_text(text.replace(marker, marker + link, 1) if marker in text else text + link)
+
+
 def main() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     write_leaderboard()
+    write_model_pages()
     write_scatter()
     write_dose()
     write_qr()
