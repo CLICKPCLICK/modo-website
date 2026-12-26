@@ -134,6 +134,11 @@
     tables.forEach(function (table) {
       if (table.dataset.sortable) return;
       table.dataset.sortable = "1";
+      Array.prototype.forEach.call(table.tBodies[0] ? table.tBodies[0].rows : [], function (r) {
+        var first = (r.cells[0] && r.cells[0].textContent || "").toLowerCase();
+        if (/physics oracle|\boracle\b/.test(first)) r.classList.add("modo-row-oracle");
+        else if (/frozen/.test(first)) r.classList.add("modo-row-frozen");
+      });
       var ths = table.querySelectorAll("thead th");
       ths.forEach(function (th, col) {
         th.classList.add("modo-sort");
