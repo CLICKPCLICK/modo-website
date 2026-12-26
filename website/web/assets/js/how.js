@@ -105,7 +105,7 @@ function matrix(ver) {
     <span class="h vh">physics: pass</span><div class="ok"><b>${pp}</b><span class="small">both pass</span></div><div class="bad"><b>${pf}</b><span class="small">false fail</span></div>
     <span class="h vh">physics: fail</span><div class="bad"><b>${fp}</b><span class="small">false pass</span></div><div class="ok"><b>${ff}</b><span class="small">both fail</span></div>`;
   $("[data-cm]").insertAdjacentHTML("afterend", `<div class="stats cm-kappa"><div class="stat"><b class="num">${po.toFixed(2)}</b><span>raw agreement (chance alone: ${pe.toFixed(2)})</span></div><div class="stat"><b class="num">${kappa.toFixed(2)}</b><span>Cohen's kappa for this policy's ${n} episodes</span></div></div>`);
-  $("[data-cm-src]").textContent = "Source: " + ver.source + `. Over all 800 episodes of the file kappa is ${ver.kappa_all_episodes}; over three training seeds 0.22 ± 0.04.`;
+  $("[data-cm-src]").textContent = "Source: " + ver.source + `. Over all 800 episodes of the file kappa is ${ver.kappa_all_episodes} (development start states); on the 80 locked test start states the three headline seeds give 0.18 to 0.28.`;
 }
 
 // ---------- the two tables ----------
