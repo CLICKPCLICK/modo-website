@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 SITE_URL = "https://clickpclick.github.io/modo-website/"
 
 NAV = [("How it works", "how-it-works/"), ("Tasks", "gallery/"), ("Findings", "findings/"),
-       ("Docs", "getting-started/"), ("Leaderboard", "benchmark/leaderboard/")]
+       ("Docs", "start/"), ("Leaderboard", "benchmark/leaderboard/")]
 
 LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 7h16v5h-5.5v12h-5V12H10z" fill="var(--lav)" fill-opacity=".55"/>'
         '<path d="M6 9h16v5h-5.5v12h-5V14H6z" fill="var(--pine)"/></svg>')

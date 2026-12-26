@@ -65,7 +65,7 @@ function dreamMaterial() {
       void main() {
         float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
         float band = smoothstep(0.0, 0.004, abs(fract(vY * 60.0 - uTime * 0.6) - 0.5) - 0.42);
-        float a = 0.22 + 0.62 * f + 0.10 * band * (0.4 + uErr);
+        float a = 0.12 + 0.62 * f + 0.10 * band * (0.4 + uErr);
         gl_FragColor = vec4(uColor * (0.9 + 0.35 * f), a * uAlpha);
         #include <colorspace_fragment>
       }`,
@@ -177,7 +177,7 @@ export function createStage(canvas, data, opts = {}) {
   const gapLine = new THREE.Line(gapGeo, mats.gap); gapLine.renderOrder = 3; table.add(gapLine);
 
   // ---------- ch. 3: ten policies as columns (pine = true score, lavender ghost = imagined) ----------
-  const cols = new THREE.Group(); cols.position.x = mobile ? 0 : 0.32; scene.add(cols);
+  const cols = new THREE.Group(); cols.position.x = mobile ? 0 : 0.42; scene.add(cols);
   const P = pol.policies, nP = P.length, CH = 0.42, step = 0.105;
   const colGeo = keep(new THREE.BoxGeometry(0.06, 1, 0.06)); colGeo.translate(0, 0.5, 0);
   const capGeo = keep(new THREE.BoxGeometry(0.076, 0.012, 0.076));
@@ -196,7 +196,7 @@ export function createStage(canvas, data, opts = {}) {
   const arc = new THREE.Line(arcGeo, arcMat); cols.add(arc);
 
   // ---------- ch. 4: 80 start states as tiles that flip from physics' verdict to the model's ----------
-  const tiles = new THREE.Group(); scene.add(tiles);
+  const tiles = new THREE.Group(); tiles.position.x = mobile ? 0 : 0.3; scene.add(tiles);
   const E = ver.episodes, nCol = 10, ts = 0.056, tg = 0.012;
   const nRow = Math.ceil(E.length / nCol);
   const faceGeo = keep(new THREE.BoxGeometry(ts, 0.006, ts));
@@ -215,14 +215,14 @@ export function createStage(canvas, data, opts = {}) {
   const K = [
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // hero
     { p: [0.36, 1.30, 0.80], t: [0.0, 0.0, -0.01] },  // two runs
-    { p: [0.36, 0.8, 2.15], t: [0.28, 0.18, 0.0] },  // rankings
-    { p: [0.0, 1.80, 0.66], t: [0.0, 0.0, 0.02] },    // verdicts
+    { p: [0.46, 0.8, 2.2], t: [0.38, 0.18, 0.0] },  // rankings
+    { p: [0.3, 1.80, 0.66], t: [0.3, 0.0, 0.02] },    // verdicts
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // tasks
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // command
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // open
     { p: [0.80, 0.74, 1.06], t: [0.0, 0.0, 0.02] },   // next
   ];
-  if (mobile) K.forEach((k) => { k.t[0] = k === K[2] ? 0 : k.t[0]; k.p = k.p.map((v, i) => k.t[i] + (v - k.t[i]) * 1.15); if (k === K[2]) k.p[0] = 0.04; });
+  if (mobile) K.forEach((k) => { k.t[0] = k === K[2] || k === K[3] ? 0 : k.t[0]; if (k === K[3]) k.p[0] = 0; k.p = k.p.map((v, i) => k.t[i] + (v - k.t[i]) * 1.15); if (k === K[2]) k.p[0] = 0.04; });
   const camP = new THREE.Vector3(), camT = new THREE.Vector3(), tmp = new THREE.Vector3();
   let pointer = { x: 0, y: 0 }, topView = false;
 
@@ -274,8 +274,8 @@ export function createStage(canvas, data, opts = {}) {
     // visibility per chapter
     const wTable = 1 - win(s, 1.72, 4.05, 0.22);          // the table steps aside for ch. 3-4
     const wTrail = win(s, 0.95, 5.9, 0.15);
-    const wCols = win(s, 1.9, 3.1, 0.25);
-    const wTiles = win(s, 2.85, 4.1, 0.3);
+    const wCols = win(s, 1.9, 2.8, 0.1);
+    const wTiles = win(s, 2.9, 4.1, 0.15);
     table.visible = wTable > 0.01;
     mats.pine.opacity = 1; phys.visible = wTable > 0.5; pusher.visible = wTable > 0.5;
     dream.uniforms.uAlpha.value = wTable;
@@ -284,10 +284,10 @@ export function createStage(canvas, data, opts = {}) {
     mats.goalLine.opacity = wTable; mats.goalFill.opacity = 0.18 * wTable;
 
     // ch. 3 columns: rise in physics order, then move to the world model's order
-    cols.visible = wCols > 0.01;
     const pc = clamp(s - 2);
-    const rise = smooth(clamp((pc - 0.02) / 0.4));
-    const reorder = smooth(clamp((pc - 0.45) / 0.35));
+    const rise = smooth(clamp(pc / 0.3));
+    cols.visible = wCols > 0.01 && rise > 0.03;   // no flat squares before the columns rise
+    const reorder = smooth(clamp((pc - 0.34) / 0.26));
     colItems.forEach((it) => {
       const p = it.userData.p;
       const xa = (p.true_rank - 1 - (nP - 1) / 2) * step, xb = (p.dream_rank - 1 - (nP - 1) / 2) * step;
@@ -332,7 +332,7 @@ export function createStage(canvas, data, opts = {}) {
     // camera
     const i0 = clamp(Math.floor(s), 0, K.length - 1), i1 = clamp(i0 + 1, 0, K.length - 1);
     const fr = s - Math.floor(s);
-    const u = i0 === 1 ? smooth((fr - 0.88) / 0.12) : smooth((fr - 0.62) / 0.38);
+    const u = i0 === 1 || i0 === 2 ? smooth((fr - 0.86) / 0.14) : smooth((fr - 0.62) / 0.38);
     camP.fromArray(K[i0].p).lerp(tmp.fromArray(K[i1].p), u);
     camT.fromArray(K[i0].t).lerp(tmp.fromArray(K[i1].t), u);
     if (topView && s >= 0.9 && s < 2) { camP.set(0, 1.6, 0.0001); camT.set(0, 0, 0); }

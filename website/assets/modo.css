@@ -12,7 +12,7 @@
 }
 :root, [data-md-color-scheme] {
   --modo-c0: color-mix(in srgb, var(--modo-ink) 45%, var(--modo-paper)); --modo-c1: var(--modo-pine);
-  --modo-c2: var(--modo-lav); --modo-c3: var(--modo-ochre);
+  --modo-c2: var(--modo-ochre); --modo-c3: var(--modo-lav);
   --modo-card: color-mix(in srgb, var(--modo-ink) 3%, var(--modo-paper));
   --modo-line: color-mix(in srgb, var(--modo-ink) 14%, transparent);
   --modo-radius: 6px;

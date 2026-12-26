@@ -1,6 +1,8 @@
 /* Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0 — Findings */
 .find-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; align-items: center; }
-.find-head .stat b { font-size: clamp(1.7rem, 2.8vw, 2.5rem); }
+.find-head .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.find-head .stat b { font-size: clamp(1.45rem, 2.3vw, 2.15rem); white-space: normal; }
+@media (max-width: 40em) { .find-head .stats { grid-template-columns: 1fr; } }
 .find-hero { position: relative; aspect-ratio: 1 / 1; cursor: grab; touch-action: pan-y; }
 .find-hero:active { cursor: grabbing; }
 .find-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

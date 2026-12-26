@@ -72,7 +72,7 @@ export function dreamMaterial() {
       void main() {
         float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
         float band = smoothstep(0.0, 0.004, abs(fract(vY * 60.0 - uTime * 0.6) - 0.5) - 0.42);
-        float a = 0.22 + 0.62 * f + 0.10 * band * (0.4 + uErr);
+        float a = 0.14 + 0.62 * f + 0.10 * band * (0.4 + uErr);
         gl_FragColor = vec4(uColor * (0.9 + 0.35 * f), a * uAlpha);
         #include <colorspace_fragment>
       }`,

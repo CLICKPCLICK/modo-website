@@ -16,6 +16,8 @@
   .how__stage { grid-column: 1; height: 46vh; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--rule); }
   .how__steps { grid-row: 2; }
   .how__step { min-height: 70vh; }
+  .how__readout { flex-wrap: wrap; gap: .3rem 1rem; font-size: .7rem; bottom: .8rem; padding: 0 1rem; }
+  .how__labels { top: .8rem; }
 }
 
 .rank-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -36,9 +38,15 @@
 .cm > div { padding: 1rem; border-radius: var(--r); display: grid; gap: .2rem; }
 .cm .h { padding: .3rem .2rem; font: 600 .72rem var(--mono); color: var(--muted); align-self: end; }
 .cm .vh { writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; justify-self: center; }
-.cm b { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cm b { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; }
 .cm .ok { background: color-mix(in srgb, var(--pine) 14%, transparent); }
 .cm .bad { background: color-mix(in srgb, var(--lav) 18%, transparent); }
 .cm-kappa { margin-top: 1.4rem; }
 .refs { display: grid; gap: 2rem; }
 .refs .h3 { margin-bottom: .6rem; }
+
+@media (max-width: 60em) {
+  .rank li { grid-template-columns: 1.3rem minmax(0, 1fr) 3rem 2.4rem; gap: .5rem; font-size: .8rem; padding: .5rem .55rem; }
+  .rank-score { gap: 1rem; }
+  .how__step { justify-content: flex-start; padding-top: 2.5rem; min-height: 62vh; }
+}
