@@ -134,11 +134,19 @@ async function boot() {
 
 // ---------- detail dialog: one big view with a scrubber, its own renderer while open ----------
 function dialog(tasks) {
-  const d = $("[data-dialog]"), canvas = $("[data-dialog-canvas]"), svg = $("[data-dialog-svg]");
+  const d = $("[data-dialog]"), svg = $("[data-dialog-svg]");
+  let canvas = $("[data-dialog-canvas]");
   const scrub = $("[data-scrub]"), play = $("[data-play]"), time = $("[data-time]");
   let st = null, playing = true, t = 0, raf = 0, task = null;
   function close() { d.close(); }
-  d.addEventListener("close", () => { cancelAnimationFrame(raf); if (st) { st.v.sc.dispose(); st.renderer.dispose(); st.renderer.forceContextLoss(); st = null; } });
+  d.addEventListener("close", () => {
+    cancelAnimationFrame(raf);
+    if (st) {
+      st.v.sc.dispose(); st.renderer.dispose(); st.renderer.forceContextLoss(); st = null;
+      // a canvas whose context was lost cannot get a new one: give the next task a fresh canvas
+      const fresh = canvas.cloneNode(false); canvas.replaceWith(fresh); canvas = fresh;
+    }
+  });
   $("[data-close]", d).addEventListener("click", close);
   d.addEventListener("click", (e) => { if (e.target === d) close(); });
   play.addEventListener("click", () => { playing = !playing; play.textContent = playing ? "Pause" : "Play"; });
