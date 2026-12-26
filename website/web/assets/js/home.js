@@ -82,6 +82,9 @@ async function boot() {
     const stage = createStage($(".mh-canvas"), d, { hud });
     director(chapters, links, (s) => stage.update(s));
     stage.start();
+    // on phones the stage is a fixed panel on top: hide it once the footer is in view
+    const foot = $(".foot");
+    if (foot) new IntersectionObserver((es) => root.classList.toggle("is-past", es[0].isIntersecting), { rootMargin: "0px 0px -40% 0px" }).observe(foot);
     document.addEventListener("visibilitychange", () => (document.hidden ? stage.stop() : stage.start()));
     window.__modoHome = stage;
   } catch (e) {

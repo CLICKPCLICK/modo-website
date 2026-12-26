@@ -18,9 +18,9 @@ theme:
     text: Schibsted Grotesk
     code: JetBrains Mono
   icon:
-    logo: material/robot-industrial
     repo: fontawesome/brands/github
   favicon: assets/favicon.svg
+  logo: assets/favicon.svg
   features:
     - navigation.tabs
     - navigation.tabs.sticky

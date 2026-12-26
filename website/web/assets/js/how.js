@@ -35,7 +35,9 @@ function rankSandbox(pol) {
   let order = byTrue.slice();
   const get = (n) => P.find((p) => p.name === n);
   function score() {
-    const t = order.map((n) => get(n).true), pred = order.map((_, i) => -i);
+    const t = order.map((n) => get(n).true);
+    // neighbours with equal true scores get equal predicted scores, so physics' own order scores exactly 1
+    const pred = []; order.forEach((n, i) => { pred.push(i > 0 && t[i] === t[i - 1] ? pred[i - 1] : -i); });
     $("[data-sp]").textContent = spearman(t, pred).toFixed(3);
     $("[data-mm]").textContent = mmrv(t, pred).toFixed(4);
   }

@@ -68,7 +68,6 @@
 }
 .mh-ch h3 { font-size: 1.1rem; margin: 2.2rem 0 0.6rem; }
 .mh-ch p, .mh-ch li { font-size: 1.05rem; line-height: 1.58; max-width: 64ch; }
-.mh-ch b, .mh-ch strong { font-variant-numeric: tabular-nums; }
 .mh-lead { font-size: clamp(1.1rem, 1.6vw, 1.3rem) !important; line-height: 1.45; color: color-mix(in srgb, var(--ink) 82%, transparent); }
 .mh-note { font-size: 0.82rem !important; color: var(--muted); margin-top: 2.4rem; max-width: 46ch; }
 .mh-src {
@@ -152,6 +151,7 @@
   .mh { --mh-col: 100%; }
   .mh.is-3d .mh-stage { position: fixed; top: var(--nav); left: 0; right: 0; bottom: auto; height: 44vh; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--rule); }
   .mh.is-3d .mh-story { padding-top: 44vh; }
+  .mh.is-past .mh-stage { visibility: hidden; }
   .mh.is-3d .mh-story::before { display: none; }
   .mh.is-3d .mh-ch { min-height: 90vh; padding: 3rem 0 4rem; background: linear-gradient(var(--paper) 0 0); }
   .mh.is-3d .mh-ch--hero { padding-top: 2.5rem; min-height: 60vh; }

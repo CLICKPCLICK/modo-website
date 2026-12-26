@@ -35,7 +35,7 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.86em; }
 :not(pre) > code { background: color-mix(in srgb, var(--ink) 6%, transparent); padding: 0.1em 0.35em; border-radius: 4px; }
 pre { margin: 0; overflow-x: auto; }
 b, strong { font-weight: 700; }
-.num { font-variant-numeric: tabular-nums; }
+.num { }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--ink); color: var(--paper); padding: .5rem .8rem; border-radius: var(--r); }
 .skip:focus { top: 1rem; }
@@ -135,7 +135,7 @@ main { display: block; }
 .code { max-width: 100%; white-space: pre; overflow-x: auto; background: var(--paper-2); border-radius: var(--r); padding: 1rem 1.1rem; font: .78rem/1.6 var(--mono); border: 1px solid var(--rule); }
 .code .k { color: var(--pine); font-weight: 600; } .code .c { color: var(--muted); } .code .s { color: var(--ochre); }
 .stat { display: grid; gap: .2rem; }
-.stat b { white-space: nowrap; font-size: clamp(2.2rem, 4.2vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat b { white-space: nowrap; font-size: clamp(2.2rem, 4.2vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
 .stat span { font-size: .86rem; color: var(--muted); max-width: 22ch; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 2rem; margin: 2.5rem 0 0; }
 .tip { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, calc(-100% - 14px)); background: var(--ink); color: var(--paper);

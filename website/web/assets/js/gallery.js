@@ -86,7 +86,9 @@ async function boot() {
   const views = tasks.map(makeView);
   let P = palette();
   const recolor = () => { P = palette(); views.forEach((v) => { v.sc.colors(P); v.L.theme(P); }); };
-  recolor(); document.addEventListener("modo:theme", recolor);
+  let dirty = true;
+  recolor(); document.addEventListener("modo:theme", () => { recolor(); dirty = true; });
+  addEventListener("scroll", () => { dirty = true; }, { passive: true });
 
   let hover = -1;
   cards.forEach((c, i) => {
@@ -95,18 +97,21 @@ async function boot() {
     c.addEventListener("focus", () => { hover = i; });
     c.addEventListener("blur", () => { if (hover === i) hover = -1; });
   });
-  function resize() { renderer.setSize(innerWidth, innerHeight, false); }
+  function resize() { renderer.setSize(innerWidth, innerHeight, false); dirty = true; }
   addEventListener("resize", resize); resize();
 
   let last = performance.now(), raf = 0;
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (dlg.isOpen()) return;
+    if (dlg.isOpen()) { dirty = true; return; }
     let active = hover;
     if (TOUCH) {   // on touch screens: the card nearest the middle of the screen plays
       let best = 1e9; cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (d < best && r.bottom > 0 && r.top < innerHeight) { best = d; active = i; } });
     }
+    // render only when something moves: a playing or rewinding card, a scroll, a resize or a theme change
+    if (!dirty && active < 0 && !views.some((v) => v.t > 0)) return;
+    dirty = false;
     renderer.setClearColor(0x000000, 0); renderer.setScissor(0, 0, innerWidth, innerHeight); renderer.clear();
     cards.forEach((c, i) => {
       const v = views[i], el = $(".gal-view", c), r = el.getBoundingClientRect();
