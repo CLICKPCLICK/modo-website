@@ -89,9 +89,11 @@
   border: 1px solid var(--rule); background: transparent; color: var(--ink);
 }
 .mh-pip button:hover, .mh-term__bar button:hover { border-color: var(--ink); }
-.mh-still img { width: 100%; max-width: 40rem; display: block; border-radius: 6px; }
+.mh-still img { width: 100%; height: auto; max-width: 40rem; display: block; border-radius: 6px; }
 .mh-still { margin: 1.5rem 0 0; }
 .mh.is-3d .mh-still { display: none; }
+.mh:not(.is-3d) .mh-note { display: none; }
+.mh-still { margin: 2rem 0 0; max-width: 30rem; }
 
 /* bars (ch. 3): an HTML twin of the 3D columns, always present, readable without WebGL */
 .mh-bars { display: grid; gap: 0.35rem; margin: 1.6rem 0 0; font-size: 0.74rem; }

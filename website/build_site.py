@@ -91,11 +91,12 @@ def foot(root: str) -> str:
 
 def build(out: Path, ver: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("assets", "data"):
-        dst = out / name if name == "data" else out / "site-assets"
+    for name in ("assets", "data", "stills"):
+        dst = out / "site-assets" if name == "assets" else out / name
         shutil.copytree(HERE / "web" / name, dst, dirs_exist_ok=True)
     for f in ("favicon.svg", "og.png"):
         shutil.copy(HERE / "web" / f, out / f)
+    pages = []
     for page in sorted((HERE / "web" / "pages").glob("*.html")):
         text = page.read_text()
         m = re.match(r"\s*<!--(.*?)-->\s*", text, re.S)
@@ -116,6 +117,13 @@ def build(out: Path, ver: str) -> None:
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(html)
         print("wrote", dst)
+        pages.append(SITE_URL + path)
+    # the docs' sitemap lists only docs pages; add the hand-built ones
+    sm = out / "sitemap.xml"
+    if sm.exists():
+        xml = sm.read_text()
+        extra = "".join(f"<url><loc>{u}</loc></url>" for u in pages if f"<loc>{u}</loc>" not in xml)
+        sm.write_text(xml.replace("</urlset>", extra + "</urlset>"))
 
 
 if __name__ == "__main__":
