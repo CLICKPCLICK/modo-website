@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 Priyanshu Yadav. SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modo: the world model in your browser</title>
+<style>
+  :root { --bg:#fbfaf7; --fg:#1d1d1b; --muted:#6b6a65; --line:#dedbd2; --block:#2f6fd6; --pusher:#e0483a; --target:#3a9a5b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161614; --fg:#ecebe6; --muted:#a3a19a; --line:#3a3933; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; } p { margin:6px 0; color:var(--muted); max-width:760px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:18px 0 14px; }
+  button, select { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--fg); cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .panels { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+  figure { margin:0; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  figcaption { font-size:13px; color:var(--muted); margin-bottom:6px; }
+  canvas { width:100%; aspect-ratio:1; display:block; border-radius:6px; }
+  #frame { image-rendering:pixelated; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px 16px; margin-top:14px; font-variant-numeric:tabular-nums; }
+  .stats div span { color:var(--muted); font-size:13px; display:block; }
+  #status { font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Modo World Model v0, running in your browser</h1>
+  <p>A recorded Push-T episode on the left, and the same actions played inside the world model on the right. The
+     world model sees only the four starting frames, then imagines every step itself. It runs here with
+     ONNX Runtime Web; nothing is sent to a server.</p>
+  <p>The left view is drawn from the poses MuJoCo recorded, not simulated in the browser. The middle view draws the
+     poses the world model reads from its own latents; the right one shows the frame it decodes.</p>
+  <div class="controls">
+    <label>Episode <select id="episode" disabled></select></label>
+    <button id="play" disabled>Play</button>
+    <button id="restart" disabled>Restart</button>
+    <label>Speed <select id="speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="5">5x</option></select></label>
+    <span id="status">Loading the model...</span>
+  </div>
+  <div class="panels">
+    <figure><figcaption>Recorded physics (MuJoCo)</figcaption><canvas id="truth" width="480" height="480"></canvas></figure>
+    <figure><figcaption>Imagined by the world model (pose read-out)</figcaption><canvas id="imag" width="480" height="480"></canvas></figure>
+    <figure><figcaption>Imagined frame (decoder, 64 x 64)</figcaption><canvas id="frame" width="64" height="64"></canvas></figure>
+  </div>
+  <div class="stats">
+    <div><span>Step</span><b id="s-step">-</b></div>
+    <div><span>Block position error, imagined vs recorded</span><b id="s-err">-</b></div>
+    <div><span>Block yaw error</span><b id="s-yaw">-</b></div>
+    <div><span>This page vs PyTorch, largest pose difference</span><b id="s-check">-</b></div>
+  </div>
+  <p style="margin-top:18px">Model: the reference world model of the Modo Fidelity Kit, exported with
+     <code>scripts/export_onnx.py</code> (modo-sim). Source: <a href="https://github.com/CLICKPCLICK/modo-sim">github.com/CLICKPCLICK/modo-sim</a>.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.0/dist/ort.min.js"></script>
+<script src="demo.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const params = new URLSearchParams(location.search);
+  const BASE = (params.get("models") || "models/").replace(/\/?$/, "/");
+  const HALF = 0.315, R_PUSHER = 0.022;
+  const T_BOXES = [[[0, 0.044], [0.09, 0.022]], [[0, -0.044], [0.022, 0.066]]];
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.0/dist/";
+
+  let sessions, episodes, ep, im, i = 0, playing = false, worst = 0, run = 0;
+  try {
+    const manifest = await (await fetch(BASE + "manifest.json")).json();
+    sessions = {};
+    for (const k of ["encoder", "dynamics", "pose", "decoder"])
+      sessions[k] = await ort.InferenceSession.create(BASE + manifest.graphs[k].file, { executionProviders: ["wasm"] });
+    episodes = (await (await fetch(BASE + "episodes.json")).json()).episodes;
+  } catch (e) {
+    $("status").textContent = "Could not load the model files from " + BASE + " (" + e.message + ").";
+    return;
+  }
+  episodes.forEach((e, k) => $("episode").add(new Option(`Seed ${e.seed}, ${e.policy}`, k)));
+
+  function px(c, x, y) { return [(x + HALF) / (2 * HALF) * c.width, (HALF - y) / (2 * HALF) * c.height]; }
+  function drawT(ctx, c, x, y, cs, sn, fill, stroke) {
+    for (const [[cx, cy], [hx, hy]] of T_BOXES) {
+      ctx.beginPath();
+      [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]].forEach(([dx, dy], k) => {
+        const bx = cx + dx, by = cy + dy;
+        const [u, v] = px(c, x + cs * bx - sn * by, y + sn * bx + cs * by);
+        k ? ctx.lineTo(u, v) : ctx.moveTo(u, v);
+      });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+  }
+  function drawScene(c, pose) {
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = css("--line"); ctx.lineWidth = 2; ctx.strokeRect(1, 1, c.width - 2, c.height - 2);
+    const [tx, ty, tyaw] = ep.target;
+    drawT(ctx, c, tx, ty, Math.cos(tyaw), Math.sin(tyaw), null, css("--target"));
+    const n = Math.hypot(pose[4], pose[5]) || 1;
+    drawT(ctx, c, pose[2], pose[3], pose[4] / n, pose[5] / n, css("--block"), null);
+    const [u, v] = px(c, pose[0], pose[1]);
+    ctx.beginPath(); ctx.arc(u, v, R_PUSHER / (2 * HALF) * c.width, 0, 2 * Math.PI);
+    ctx.fillStyle = css("--pusher"); ctx.fill();
+  }
+  function decodePNG(url) {
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); c.width = c.height = 64;
+        const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+        res(g.getImageData(0, 0, 64, 64).data);
+      };
+      img.src = url;
+    });
+  }
+  async function start() {
+    run += 1; playing = false; $("play").textContent = "Play";
+    ep = episodes[+$("episode").value]; i = 0; worst = 0;
+    im = new ModoDemo.Imagination(ort, sessions);
+    const rgba = await Promise.all(ep.context_frames.map(decodePNG));
+    await im.reset(ModoDemo.framesToTensorData(rgba), ep.context_actions);
+    const g = $("frame").getContext("2d"); g.putImageData(new ImageData(new Uint8ClampedArray(rgba[3]), 64, 64), 0, 0);
+    drawScene($("truth"), ep.true_poses[0]); drawScene($("imag"), ep.true_poses[0]);
+    show(ep.true_poses[0]);
+  }
+  function show(pose) {
+    const t = ep.true_poses[i];
+    $("s-step").textContent = `${i} / ${ep.actions.length}`;
+    $("s-err").textContent = (100 * Math.hypot(pose[2] - t[2], pose[3] - t[3])).toFixed(1) + " cm";
+    const dy = Math.atan2(pose[5] * t[4] - pose[4] * t[5], pose[4] * t[4] + pose[5] * t[5]);
+    $("s-yaw").textContent = Math.abs(dy * 180 / Math.PI).toFixed(1) + " deg";
+    $("s-check").textContent = i ? worst.toExponential(1) : "-";
+  }
+  async function tick(myRun) {
+    if (!playing || myRun !== run) return;
+    for (let k = 0; k < +$("speed").value && i < ep.actions.length; k++) {
+      const { pose, latent } = await im.step(ep.actions[i]);
+      if (myRun !== run) return;
+      ep.imagined_poses_pytorch[i].forEach((v, j) => { worst = Math.max(worst, Math.abs(v - pose[j])); });
+      i += 1;
+      if (k === +$("speed").value - 1 || i === ep.actions.length) {
+        drawScene($("truth"), ep.true_poses[i]); drawScene($("imag"), pose);
+        $("frame").getContext("2d").putImageData(new ImageData(await im.decode(latent), 64, 64), 0, 0);
+        show(pose);
+      }
+    }
+    if (i >= ep.actions.length) { playing = false; $("play").textContent = "Play"; $("play").disabled = true; return; }
+    requestAnimationFrame(() => tick(myRun));
+  }
+  $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; if (playing) tick(run); };
+  $("restart").onclick = async () => { await start(); $("play").disabled = false; };
+  $("episode").onchange = $("restart").onclick;
+  await start();
+  ["episode", "play", "restart"].forEach((id) => { $(id).disabled = false; });
+  $("status").textContent = "Model loaded.";
+})();
+</script>
+</body>
+</html>
