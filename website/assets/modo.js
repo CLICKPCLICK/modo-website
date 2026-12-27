@@ -569,6 +569,29 @@
     document.querySelectorAll("#modo-hero").forEach(hero);
     countUp();
   }
+  // The home, tasks, how-it-works and findings pages are hand-built (build_site.py), not MkDocs pages. Material's
+  // instant navigation would fetch one and swap it into the docs layout, without its own styles and scripts
+  // (the home page then shows only a huge logo). Links to them load the page normally instead.
+  var HAND_BUILT = ["", "gallery/", "how-it-works/", "findings/"];
+  function handBuilt(a) {
+    if (!a || !a.href || a.target || a.hasAttribute("download")) return false;
+    var root = siteRoot();
+    if (a.href.indexOf(root) !== 0) return false;
+    var rest = a.href.slice(root.length).replace(/[?#].*$/, "").replace(/index\.html$/, "");
+    return HAND_BUILT.indexOf(rest) !== -1;
+  }
+  if (!window.__modoFullLoadLinks) {
+    window.__modoFullLoadLinks = true;
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!handBuilt(a)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      location.assign(a.href);
+    }, true);   // capture phase: runs before Material's own click handler
+  }
+
   if (window.document$ && window.document$.subscribe) window.document$.subscribe(init);
   else if (document.readyState !== "loading") init();
   else document.addEventListener("DOMContentLoaded", init);

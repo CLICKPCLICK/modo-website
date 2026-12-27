@@ -102,6 +102,10 @@ def build(out: Path, ver: str) -> None:
         m = re.match(r"\s*<!--(.*?)-->\s*", text, re.S)
         meta = json.loads(m.group(1)); body = text[m.end():]
         path = meta["path"]
+        # assets/modo.js sends docs links to these pages through a normal page load (not instant navigation)
+        hand_built = re.search(r"HAND_BUILT = \[(.*?)\]", (HERE / "assets" / "modo.js").read_text()).group(1)
+        if json.dumps(path) not in hand_built:
+            raise SystemExit(f"add {path!r} to HAND_BUILT in website/assets/modo.js")
         depth = path.count("/")
         root = "../" * depth if depth else "./"
         body = body.replace("{root}", root)
